@@ -16,6 +16,11 @@ export async function buildTestApp(overrides: Record<string, string> = {}) {
     AUTH_PASSWORD: TEST_PASSWORD,
     WEBSOS_CONF: confPath,
     COOKIE_SECURE: "false",
+    // fish probes real terminal capabilities on start (OSC 10/11/4 color queries, DECRQSS,
+    // kitty-keyboard-protocol) and blocks waiting for a reply. xterm.js answers those for real
+    // users; a scripted test socket doesn't, so it hangs forever. bash doesn't probe — use it
+    // for anything test-driven; fish stays the real runtime default (see docs/decisions.md).
+    WEBSOS_SHELL: "bash",
     ...overrides,
   });
   const app = await buildApp({ env });

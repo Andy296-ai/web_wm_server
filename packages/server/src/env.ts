@@ -6,6 +6,8 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   AUTH_PASSWORD: z.string().min(1, "AUTH_PASSWORD must be set"),
   WEBSOS_CONF: z.string().optional(),
+  /** Shell for `pty:spawn`. Defaults to fish, falling back to bash if fish isn't on PATH. */
+  WEBSOS_SHELL: z.string().optional(),
   /** Gates the `Secure` cookie attribute. Defaults to true (SPEC mandates a TLS-proxy in
    * production); set to "false" for plain-http local dev. */
   COOKIE_SECURE: z

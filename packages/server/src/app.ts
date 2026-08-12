@@ -1,4 +1,5 @@
 import rateLimit from "@fastify/rate-limit";
+import websocket from "@fastify/websocket";
 import { SHARED_PACKAGE_NAME } from "@webos-tide/shared";
 import Fastify from "fastify";
 import { loadEnv, resolveConfPath, type Env } from "./env.js";
@@ -6,7 +7,10 @@ import { registerAuth } from "./plugins/auth.js";
 import { registerSecurity } from "./plugins/security.js";
 import { registerAuthRoutes } from "./routes/auth.js";
 import { registerConfigRoutes } from "./routes/config.js";
+import { registerWsRoute } from "./routes/ws.js";
 import { createConfigStore } from "./services/configStore.js";
+import { createPtyManager } from "./services/ptyManager.js";
+import { resolveShell } from "./util/resolveShell.js";
 
 export interface BuildAppOptions {
   logger?: boolean;
@@ -15,17 +19,23 @@ export interface BuildAppOptions {
 
 export async function buildApp(options: BuildAppOptions = {}) {
   const env = options.env ?? loadEnv();
-  const app = Fastify({ logger: options.logger ?? false });
+  // Terminal WS connections are long-lived by design; without this, app.close() would hang
+  // waiting for every open terminal to disconnect on its own instead of shutting down.
+  const app = Fastify({ logger: options.logger ?? false, forceCloseConnections: true });
 
   await registerSecurity(app);
   await app.register(rateLimit, { global: false });
   await registerAuth(app);
+  await app.register(websocket);
 
   const configStore = await createConfigStore(resolveConfPath(env));
+  const ptyManager = createPtyManager({ shell: resolveShell(env.WEBSOS_SHELL) });
+  app.addHook("onClose", () => ptyManager.dispose());
 
   app.get("/api/health", async () => ({ ok: true, shared: SHARED_PACKAGE_NAME }));
   registerAuthRoutes(app, { authPassword: env.AUTH_PASSWORD, cookieSecure: env.COOKIE_SECURE });
   registerConfigRoutes(app, configStore);
+  registerWsRoute(app, ptyManager);
 
   return app;
 }

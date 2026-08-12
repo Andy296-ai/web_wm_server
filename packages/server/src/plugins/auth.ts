@@ -9,8 +9,17 @@ declare module "fastify" {
   }
 }
 
-/** Endpoints reachable without a session — everything else under /api requires one. */
-const PUBLIC_PATHS = new Set(["/api/auth/login", "/api/health"]);
+/**
+ * Endpoints this onRequest guard lets through without a session.
+ *
+ * /ws is included here too, but is NOT actually public — auth for it is enforced inside the
+ * websocket handler itself (routes/ws.ts) by closing the socket post-upgrade instead of
+ * rejecting the HTTP Upgrade request with a 401. Rejecting an Upgrade request at the HTTP layer
+ * left the raw socket undetected by Fastify's own connection tracking (Node detaches it from
+ * the HTTP server the moment the 'upgrade' event fires), which made app.close() hang waiting on
+ * a socket it no longer knew about — even with forceCloseConnections. See docs/decisions.md.
+ */
+const PUBLIC_PATHS = new Set(["/api/auth/login", "/api/health", "/ws"]);
 
 export async function registerAuth(app: FastifyInstance): Promise<void> {
   await app.register(fastifyCookie);
