@@ -1,0 +1,78 @@
+import { colorToRgb, parseBorder, parseColor } from "./color.js";
+import { DEFAULT_WEBOS_CONFIG } from "./defaults.js";
+import type { ParsedConf, Wallpaper, WebosConfig } from "./types.js";
+
+const WALLPAPERS: Wallpaper[] = ["waves", "grid", "peaks", "dots", "flat"];
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+function num(raw: string | undefined, fallback: number): number {
+  if (raw === undefined) return fallback;
+  const n = parseFloat(raw);
+  return Number.isNaN(n) ? fallback : n;
+}
+
+function bool(raw: string | undefined, fallback: boolean): boolean {
+  if (raw === undefined) return fallback;
+  return raw !== "false";
+}
+
+/** Turns the flat "section:key" map from `parseConf` into a typed, defaulted WebosConfig. */
+export function resolveConfig(parsed: ParsedConf): WebosConfig {
+  const get = (path: string): string | undefined => parsed.flat[path];
+  const d = DEFAULT_WEBOS_CONFIG;
+
+  const layoutRaw = (get("general:layout") ?? d.general.layout).toLowerCase();
+  const layout = layoutRaw === "master" ? "master" : "dwindle";
+
+  const border = parseBorder(get("general:col.active_border"));
+  const activeBorder = border
+    ? border.kind === "gradient"
+      ? border.css
+      : `linear-gradient(0deg, ${border.color}, ${border.color})`
+    : d.general.activeBorder;
+  const inactiveBorder = parseColor(get("general:col.inactive_border")) ?? d.general.inactiveBorder;
+
+  const wallpaperRaw = (get("misc:wallpaper") ?? d.misc.wallpaper).toLowerCase() as Wallpaper;
+  const wallpaper = WALLPAPERS.includes(wallpaperRaw) ? wallpaperRaw : "waves";
+
+  const accent = parseColor(get("misc:accent")) ?? d.misc.accent;
+  const accentRgb = colorToRgb(get("misc:accent")) ?? d.misc.accentRgb;
+
+  return {
+    general: {
+      layout,
+      gapsIn: Math.max(0, num(get("general:gaps_in"), d.general.gapsIn)),
+      gapsOut: Math.max(0, num(get("general:gaps_out"), d.general.gapsOut)),
+      borderSize: Math.max(0, num(get("general:border_size"), d.general.borderSize)),
+      rounding: Math.max(0, num(get("general:rounding"), d.general.rounding)),
+      activeBorder,
+      inactiveBorder,
+    },
+    decoration: {
+      windowBg: parseColor(get("decoration:window_bg")) ?? d.decoration.windowBg,
+      activeOpacity: clamp(num(get("decoration:active_opacity"), d.decoration.activeOpacity), 0, 1),
+      inactiveOpacity: clamp(
+        num(get("decoration:inactive_opacity"), d.decoration.inactiveOpacity),
+        0,
+        1,
+      ),
+      blurEnabled: bool(get("decoration:blur:enabled"), d.decoration.blurEnabled),
+      blurSize: Math.max(0, num(get("decoration:blur:size"), d.decoration.blurSize)),
+    },
+    animations: {
+      enabled: bool(get("animations:enabled"), d.animations.enabled),
+      speed: Math.max(0, num(get("animations:speed"), d.animations.speed)),
+    },
+    misc: {
+      wallpaper,
+      accent,
+      accentRgb,
+      hostname: get("misc:hostname") ?? d.misc.hostname,
+    },
+    binds: parsed.binds,
+    execs: parsed.execs,
+  };
+}

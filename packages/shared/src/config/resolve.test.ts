@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_CONF } from "./defaults.js";
+import { parseConf } from "./parser.js";
+import { resolveConfig } from "./resolve.js";
+
+describe("resolveConfig", () => {
+  it("resolves the shipped DEFAULT_CONF into fully-typed values", () => {
+    const config = resolveConfig(parseConf(DEFAULT_CONF));
+    expect(config.general.layout).toBe("dwindle");
+    expect(config.general.gapsIn).toBe(6);
+    expect(config.general.gapsOut).toBe(14);
+    expect(config.general.activeBorder).toContain("linear-gradient");
+    expect(config.decoration.blurEnabled).toBe(true);
+    expect(config.decoration.blurSize).toBe(6);
+    expect(config.misc.wallpaper).toBe("waves");
+    expect(config.misc.accentRgb).toEqual([67, 217, 173]);
+    expect(config.binds.length).toBeGreaterThan(0);
+    expect(config.execs).toEqual(["terminal"]);
+  });
+
+  it("falls back to defaults for missing keys", () => {
+    const config = resolveConfig(parseConf(""));
+    expect(config.general.layout).toBe("dwindle");
+    expect(config.general.gapsIn).toBe(6);
+    expect(config.misc.hostname).toBe("webos");
+  });
+
+  it("falls back to dwindle for an invalid layout value instead of throwing", () => {
+    const config = resolveConfig(parseConf(`general {\n    layout = spiral\n}\n`));
+    expect(config.general.layout).toBe("dwindle");
+  });
+
+  it("clamps opacity into [0, 1]", () => {
+    const config = resolveConfig(
+      parseConf(`decoration {\n    active_opacity = 4\n    inactive_opacity = -1\n}\n`),
+    );
+    expect(config.decoration.activeOpacity).toBe(1);
+    expect(config.decoration.inactiveOpacity).toBe(0);
+  });
+
+  it("implements active_opacity independently from inactive_opacity", () => {
+    const config = resolveConfig(
+      parseConf(`decoration {\n    active_opacity = 0.5\n    inactive_opacity = 0.9\n}\n`),
+    );
+    expect(config.decoration.activeOpacity).toBe(0.5);
+    expect(config.decoration.inactiveOpacity).toBe(0.9);
+  });
+
+  it("falls back to the waves wallpaper for an unknown name", () => {
+    const config = resolveConfig(parseConf(`misc {\n    wallpaper = nonexistent\n}\n`));
+    expect(config.misc.wallpaper).toBe("waves");
+  });
+
+  it("treats a single-color active_border as a flat gradient for uniform CSS usage", () => {
+    const config = resolveConfig(
+      parseConf(`general {\n    col.active_border = rgba(ff0000ff)\n}\n`),
+    );
+    expect(config.general.activeBorder).toBe(
+      "linear-gradient(0deg, rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000))",
+    );
+  });
+});
