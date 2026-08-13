@@ -1,3 +1,5 @@
+import { mkdirSync, realpathSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
 import { TEST_PASSWORD, buildTestApp, extractCookiePair } from "../test/helpers.js";
@@ -131,5 +133,52 @@ describe("/ws", () => {
 
     ws.send(JSON.stringify({ type: "pty:spawn", id: "wire-3", cols: 80, rows: 24 }));
     await waitFor(() => buffer.length > 0);
+  });
+
+  it("starts the shell in the jail-relative cwd given to pty:spawn", async () => {
+    const { app, fsRoot } = await buildTestApp();
+    openApp = app;
+    mkdirSync(path.join(fsRoot, "projectdir"));
+    const port = await listen(app);
+    const cookie = await loginCookie(app);
+
+    const ws = await connect(port, cookie);
+    openSockets.push(ws);
+
+    let buffer = "";
+    ws.on("message", (raw) => {
+      const msg = JSON.parse(raw.toString()) as { type: string; data?: string };
+      if (msg.type === "pty:data" && msg.data) buffer += msg.data;
+    });
+
+    ws.send(
+      JSON.stringify({ type: "pty:spawn", id: "wire-cwd", cols: 80, rows: 24, cwd: "projectdir" }),
+    );
+    await waitFor(() => buffer.length > 0);
+
+    ws.send(JSON.stringify({ type: "pty:data", id: "wire-cwd", data: "pwd\r" }));
+    await waitFor(() => buffer.includes(realpathSync(path.join(fsRoot, "projectdir"))));
+  });
+
+  it("starts the shell at the jail root itself when cwd is the empty string", async () => {
+    const { app, fsRoot } = await buildTestApp();
+    openApp = app;
+    const port = await listen(app);
+    const cookie = await loginCookie(app);
+
+    const ws = await connect(port, cookie);
+    openSockets.push(ws);
+
+    let buffer = "";
+    ws.on("message", (raw) => {
+      const msg = JSON.parse(raw.toString()) as { type: string; data?: string };
+      if (msg.type === "pty:data" && msg.data) buffer += msg.data;
+    });
+
+    ws.send(JSON.stringify({ type: "pty:spawn", id: "wire-cwd-root", cols: 80, rows: 24, cwd: "" }));
+    await waitFor(() => buffer.length > 0);
+
+    ws.send(JSON.stringify({ type: "pty:data", id: "wire-cwd-root", data: "pwd\r" }));
+    await waitFor(() => buffer.includes(realpathSync(fsRoot)));
   });
 });

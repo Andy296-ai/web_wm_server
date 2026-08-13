@@ -31,7 +31,7 @@ export interface PtyManagerOptions {
 }
 
 export interface PtyManager {
-  spawn(id: string, cols: number, rows: number, socket: OutgoingSocket): void;
+  spawn(id: string, cols: number, rows: number, socket: OutgoingSocket, cwd?: string): void;
   /** Re-attaches an existing session to `socket`, replaying buffered output. Returns false if
    * `id` doesn't refer to a live session. */
   attach(id: string, cols: number, rows: number, socket: OutgoingSocket): boolean;
@@ -98,7 +98,13 @@ export function createPtyManager(options: PtyManagerOptions): PtyManager {
     return true;
   }
 
-  function spawn(id: string, cols: number, rows: number, socket: OutgoingSocket): void {
+  function spawn(
+    id: string,
+    cols: number,
+    rows: number,
+    socket: OutgoingSocket,
+    cwd?: string,
+  ): void {
     if (sessions.has(id)) {
       // Duplicate spawn for a still-live session: re-attach rather than silently drop it.
       attach(id, cols, rows, socket);
@@ -109,7 +115,7 @@ export function createPtyManager(options: PtyManagerOptions): PtyManager {
       name: "xterm-256color",
       cols,
       rows,
-      cwd: options.cwd ?? process.env["HOME"] ?? os.homedir(),
+      cwd: cwd ?? options.cwd ?? process.env["HOME"] ?? os.homedir(),
       env: process.env as Record<string, string>,
     });
 

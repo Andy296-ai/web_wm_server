@@ -4,8 +4,11 @@ import type { AppDef, AppId } from "../wm/types";
  * SPEC.md's app list is terminal/files/editor/pdf/media/photo — "conf", "notes" and "about"
  * aren't in it, but the shipped DEFAULT_CONF (ported verbatim from the prototype) binds
  * SUPER+R/N/Slash to exactly these ids. Kept as small, real (not stub) apps so those default
- * hotkeys actually do something instead of silently no-op'ing — see docs/decisions.md. "files"
- * is a placeholder here; its real content (backed by /api/fs) is stage 4 scope.
+ * hotkeys actually do something instead of silently no-op'ing — see docs/decisions.md.
+ *
+ * "conf" (SUPER+R) stays the dedicated webos.conf editor — validated PUT to /api/config, live
+ * config apply. "editor" is the general file-manager-opened CodeMirror editor from SPEC's app
+ * list — tabs, saves through /api/fs/write. Two different save contracts, so two app ids.
  */
 export const APPS: Record<AppId, AppDef> = {
   terminal: {
@@ -18,7 +21,7 @@ export const APPS: Record<AppId, AppDef> = {
   files: {
     id: "files",
     title: "Файлы",
-    size: [720, 470],
+    size: [760, 500],
     keywords: "файлы менеджер проводник",
     singleton: true,
   },
@@ -26,8 +29,36 @@ export const APPS: Record<AppId, AppDef> = {
     id: "conf",
     title: "webos.conf",
     size: [760, 520],
-    keywords: "конфиг настройки editor hyprland",
+    keywords: "конфиг настройки hyprland",
     singleton: true,
+  },
+  editor: {
+    id: "editor",
+    title: "Редактор",
+    size: [780, 540],
+    keywords: "редактор editor текст код markdown",
+    singleton: true,
+  },
+  pdf: {
+    id: "pdf",
+    title: "PDF",
+    size: [680, 560],
+    keywords: "pdf документ просмотр",
+    singleton: false,
+  },
+  media: {
+    id: "media",
+    title: "Медиа",
+    size: [560, 420],
+    keywords: "медиа аудио видео плеер",
+    singleton: false,
+  },
+  photo: {
+    id: "photo",
+    title: "Фото",
+    size: [640, 520],
+    keywords: "фото изображение картинка",
+    singleton: false,
   },
   notes: {
     id: "notes",

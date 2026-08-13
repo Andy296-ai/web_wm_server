@@ -1,6 +1,7 @@
 import { ClientWsMessageSchema } from "@webos-tide/shared";
 import type { FastifyInstance } from "fastify";
 import { SESSION_COOKIE_NAME } from "../constants.js";
+import { resolveSafePath } from "../services/fsJail.js";
 import type { PtyManager } from "../services/ptyManager.js";
 
 /** Custom WS close code (4000-4999 range is reserved for application use) for an unauthenticated
@@ -8,7 +9,11 @@ import type { PtyManager } from "../services/ptyManager.js";
  * instead of rejecting the HTTP Upgrade request. */
 const WS_CLOSE_UNAUTHORIZED = 4401;
 
-export function registerWsRoute(app: FastifyInstance, ptyManager: PtyManager): void {
+export function registerWsRoute(
+  app: FastifyInstance,
+  ptyManager: PtyManager,
+  fsRoot: string,
+): void {
   app.get("/ws", { websocket: true }, (socket, request) => {
     const token = request.cookies[SESSION_COOKIE_NAME];
     if (!token || !app.sessions.touch(token)) {
@@ -30,7 +35,15 @@ export function registerWsRoute(app: FastifyInstance, ptyManager: PtyManager): v
 
       switch (msg.type) {
         case "pty:spawn":
-          ptyManager.spawn(msg.id, msg.cols, msg.rows, socket);
+          if (msg.cwd !== undefined) {
+            // Resolved against the FS jail root — the shell itself isn't jailed once running,
+            // this only picks its starting directory. See protocol/ws.ts's PtySpawnMessageSchema.
+            resolveSafePath(fsRoot, msg.cwd)
+              .then((abs) => ptyManager.spawn(msg.id, msg.cols, msg.rows, socket, abs))
+              .catch(() => ptyManager.spawn(msg.id, msg.cols, msg.rows, socket));
+          } else {
+            ptyManager.spawn(msg.id, msg.cols, msg.rows, socket);
+          }
           break;
         case "pty:attach":
           ptyManager.attach(msg.id, msg.cols, msg.rows, socket);

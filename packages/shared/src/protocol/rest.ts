@@ -9,3 +9,53 @@ export const ConfigPutRequestSchema = z.object({
   text: z.string().min(1),
 });
 export type ConfigPutRequest = z.infer<typeof ConfigPutRequestSchema>;
+
+// ---- /api/fs ----
+
+/** A path relative to the FS jail root, e.g. "docs/notes.txt" or "" for the root itself. Never
+ * starts with "/" or contains "..". */
+const RelPathSchema = z.string();
+
+export interface FsEntry {
+  name: string;
+  path: string;
+  isDir: boolean;
+  size: number;
+  mtimeMs: number;
+  /** Name starts with "." — filtering these is a client-side concern; the server always lists
+   * everything. */
+  hidden: boolean;
+}
+
+export interface FsListResponse {
+  path: string;
+  entries: FsEntry[];
+}
+
+export const FsPathQuerySchema = z.object({ path: RelPathSchema.default("") });
+
+export interface FsReadResponse {
+  text: string;
+}
+
+export const FsWriteRequestSchema = z.object({
+  path: RelPathSchema,
+  text: z.string(),
+});
+
+export const FsMkdirRequestSchema = z.object({
+  path: RelPathSchema.min(1),
+});
+
+export const FsRenameRequestSchema = z.object({
+  from: RelPathSchema.min(1),
+  to: RelPathSchema.min(1),
+});
+
+export const FsDeleteQuerySchema = z.object({
+  path: RelPathSchema.min(1),
+});
+
+export const FsUploadQuerySchema = z.object({
+  path: RelPathSchema.min(1),
+});

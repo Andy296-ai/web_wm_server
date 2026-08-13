@@ -8,6 +8,8 @@ const EnvSchema = z.object({
   WEBSOS_CONF: z.string().optional(),
   /** Shell for `pty:spawn`. Defaults to fish, falling back to bash if fish isn't on PATH. */
   WEBSOS_SHELL: z.string().optional(),
+  /** Jail root for /api/fs and /api/media. Defaults to $HOME. */
+  WEBSOS_ROOT: z.string().optional(),
   /** Gates the `Secure` cookie attribute. Defaults to true (SPEC mandates a TLS-proxy in
    * production); set to "false" for plain-http local dev. */
   COOKIE_SECURE: z
@@ -30,4 +32,9 @@ export function loadEnv(raw: NodeJS.ProcessEnv = process.env): Env {
 /** `$WEBSOS_CONF` or `~/.config/webos/webos.conf`, per SPEC. */
 export function resolveConfPath(env: Pick<Env, "WEBSOS_CONF">): string {
   return env.WEBSOS_CONF || path.join(os.homedir(), ".config", "webos", "webos.conf");
+}
+
+/** `$WEBSOS_ROOT` or `$HOME` — the FS jail root for /api/fs and /api/media. */
+export function resolveFsRoot(env: Pick<Env, "WEBSOS_ROOT">): string {
+  return env.WEBSOS_ROOT || os.homedir();
 }

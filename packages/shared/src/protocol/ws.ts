@@ -3,10 +3,14 @@ import { z } from "zod";
 const SessionIdSchema = z.string().min(1);
 const SizeFields = { cols: z.number().int().positive(), rows: z.number().int().positive() };
 
-/** Opens a brand-new PTY session with id `id`. */
+/** Opens a brand-new PTY session with id `id`. `cwd`, if given, is a path relative to the FS
+ * jail root (WEBSOS_ROOT) — resolved server-side the same way /api/fs paths are — used by the
+ * file manager's "open terminal here". Once spawned the shell itself is NOT jailed (SPEC only
+ * mandates jailing the FS API); `cwd` is just its starting directory. */
 export const PtySpawnMessageSchema = z.object({
   type: z.literal("pty:spawn"),
   id: SessionIdSchema,
+  cwd: z.string().optional(),
   ...SizeFields,
 });
 

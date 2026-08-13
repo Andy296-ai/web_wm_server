@@ -4,13 +4,11 @@ import { WebglAddon } from "@xterm/addon-webgl";
 import { Terminal as XTerm } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef } from "react";
+import { getWindowParams } from "../apps/windowParams";
 import { getWsClient } from "../ws/client";
 
-/**
- * Renders one PTY session over the shared WS connection. Temporary stage-2 scaffold — this
- * component and its container in App.tsx get replaced by the real window manager in stage 3.
- */
-export function TerminalWindow() {
+/** Renders one PTY session over the shared WS connection, inside a WM window. */
+export function TerminalWindow({ windowId }: { windowId: string }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -18,6 +16,7 @@ export function TerminalWindow() {
     if (!container) return;
 
     const id = crypto.randomUUID();
+    const cwd = getWindowParams(windowId)?.cwd;
     const wsClient = getWsClient();
 
     const term = new XTerm({
@@ -43,7 +42,7 @@ export function TerminalWindow() {
       const size = { cols: term.cols, rows: term.rows };
       if (!hasSpawned) {
         hasSpawned = true;
-        wsClient.send({ type: "pty:spawn", id, ...size });
+        wsClient.send({ type: "pty:spawn", id, cwd, ...size });
       } else {
         wsClient.send({ type: "pty:attach", id, ...size });
       }
@@ -77,7 +76,7 @@ export function TerminalWindow() {
       wsClient.send({ type: "pty:kill", id });
       term.dispose();
     };
-  }, []);
+  }, [windowId]);
 
   return <div ref={containerRef} style={{ width: "100%", height: "100%" }} />;
 }

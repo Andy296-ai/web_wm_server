@@ -2,20 +2,32 @@ import { TerminalWindow } from "../terminal/Terminal";
 import type { AppId } from "../wm/types";
 import { About } from "./About";
 import { ConfEditor } from "./ConfEditor";
-import { FilesPlaceholder } from "./FilesPlaceholder";
+import { Editor } from "./Editor";
+import { Files } from "./Files";
+import { MediaPlayer } from "./MediaPlayer";
 import { Notes } from "./Notes";
+import { PdfViewer } from "./PdfViewer";
+import { PhotoViewer } from "./PhotoViewer";
 
 export function AppContent({ appId, windowId }: { appId: AppId; windowId: string }) {
   switch (appId) {
     case "terminal":
-      return <TerminalWindow />;
+      return <TerminalWindow windowId={windowId} />;
     case "conf":
       return <ConfEditor windowId={windowId} />;
+    case "editor":
+      return <Editor />;
+    case "files":
+      return <Files />;
+    case "pdf":
+      return <PdfViewer windowId={windowId} />;
+    case "media":
+      return <MediaPlayer windowId={windowId} />;
+    case "photo":
+      return <PhotoViewer windowId={windowId} />;
     case "notes":
       return <Notes />;
     case "about":
       return <About />;
-    case "files":
-      return <FilesPlaceholder />;
   }
 }

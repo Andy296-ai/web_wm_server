@@ -59,12 +59,53 @@ export function InfoIcon() {
   );
 }
 
+export function EditorIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M11 2l3 3-8 8-3.5 1 1-3.5z" />
+    </svg>
+  );
+}
+
+export function PdfIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+      <path d="M4 1.5h5.5L13 5v9.5H4z" />
+      <path d="M9.5 1.5V5H13" />
+    </svg>
+  );
+}
+
+export function MediaIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M6 12.5V3.5l7-1.5v8.5" />
+      <circle cx="4.5" cy="12.5" r="1.8" />
+      <circle cx="11.5" cy="10.5" r="1.8" />
+    </svg>
+  );
+}
+
+export function PhotoIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <rect x="2" y="2.5" width="12" height="11" rx="1.3" />
+      <circle cx="6" cy="6.5" r="1.3" />
+      <path d="M2.5 12.5l4-4 2.5 2.5 2-2 2.5 2.5" />
+    </svg>
+  );
+}
+
 const APP_ICONS: Record<AppId, () => React.JSX.Element> = {
   terminal: TermIcon,
   files: FilesIcon,
   conf: ConfIcon,
   notes: NotesIcon,
   about: InfoIcon,
+  editor: EditorIcon,
+  pdf: PdfIcon,
+  media: MediaIcon,
+  photo: PhotoIcon,
 };
 
 export function AppIcon({ appId }: { appId: AppId }) {

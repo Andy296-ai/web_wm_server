@@ -1,4 +1,5 @@
-export type AppId = "terminal" | "files" | "conf" | "notes" | "about";
+export type AppId =
+  "terminal" | "files" | "conf" | "notes" | "about" | "editor" | "pdf" | "media" | "photo";
 
 export interface Rect {
   x: number;
