@@ -113,4 +113,18 @@ describe("installKeybindEngine", () => {
     press({ key: "Escape", code: "Escape" });
     expect(callbacks.closeAllOverlays).not.toHaveBeenCalled();
   });
+
+  it("resyncs the WM model on a native fullscreenchange exit (Keyboard Lock unavailable/denied)", () => {
+    // jsdom has no Fullscreen API — document.fullscreenElement is always undefined, the same
+    // observable state as a real browser that exited fullscreen on its own (native Esc) without
+    // ever granting navigator.keyboard.lock(). releaseCapture() is never invoked in that path;
+    // only the fullscreenchange listener can bring the WM model back in sync.
+    const w = wmStore.spawn("terminal");
+    wmStore.toggleFullscreen(w.id);
+    expect(wmStore.getSnapshot().windows[w.id]?.fullscreen).toBe(true);
+
+    document.dispatchEvent(new Event("fullscreenchange"));
+
+    expect(wmStore.getSnapshot().windows[w.id]?.fullscreen).toBe(false);
+  });
 });

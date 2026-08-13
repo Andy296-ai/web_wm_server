@@ -59,3 +59,16 @@ export const FsDeleteQuerySchema = z.object({
 export const FsUploadQuerySchema = z.object({
   path: RelPathSchema.min(1),
 });
+
+// ---- /api/transcode (TRANSCODE=1 only) ----
+
+export const TranscodePlaylistQuerySchema = z.object({
+  path: RelPathSchema.min(1),
+});
+
+export const TranscodeSegmentQuerySchema = z.object({
+  path: RelPathSchema.min(1),
+  /** Segment filename as emitted into the rewritten playlist, e.g. "seg000.ts" — validated
+   * against a strict pattern server-side before touching the filesystem. */
+  seg: z.string().min(1),
+});

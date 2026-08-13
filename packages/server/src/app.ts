@@ -9,6 +9,7 @@ import { registerAuthRoutes } from "./routes/auth.js";
 import { registerConfigRoutes } from "./routes/config.js";
 import { registerFsRoutes } from "./routes/fs.js";
 import { registerMediaRoutes } from "./routes/media.js";
+import { registerTranscodeRoutes } from "./routes/transcode.js";
 import { registerWsRoute } from "./routes/ws.js";
 import { createConfigStore } from "./services/configStore.js";
 import { createPtyManager } from "./services/ptyManager.js";
@@ -44,6 +45,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
   registerConfigRoutes(app, configStore);
   registerFsRoutes(app, fsRoot);
   registerMediaRoutes(app, fsRoot);
+  registerTranscodeRoutes(app, fsRoot, env.TRANSCODE);
   registerWsRoute(app, ptyManager, fsRoot);
 
   return app;

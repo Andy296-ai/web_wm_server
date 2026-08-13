@@ -10,6 +10,13 @@ const EnvSchema = z.object({
   WEBSOS_SHELL: z.string().optional(),
   /** Jail root for /api/fs and /api/media. Defaults to $HOME. */
   WEBSOS_ROOT: z.string().optional(),
+  /** When "1", /api/transcode is enabled — ffmpeg transcodes to HLS on demand for files the
+   * browser's native <audio>/<video> failed to play directly. Off by default: ffmpeg is a real
+   * process spawn per uncached file, not something to run unconditionally. */
+  TRANSCODE: z
+    .string()
+    .default("0")
+    .transform((v) => v === "1"),
   /** Gates the `Secure` cookie attribute. Defaults to true (SPEC mandates a TLS-proxy in
    * production); set to "false" for plain-http local dev. */
   COOKIE_SECURE: z

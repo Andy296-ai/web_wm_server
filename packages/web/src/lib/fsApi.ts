@@ -70,3 +70,9 @@ export function downloadUrl(relPath: string): string {
 export function mediaUrl(relPath: string): string {
   return `/api/media/${relPath.split("/").filter(Boolean).map(encodeURIComponent).join("/")}`;
 }
+
+/** HLS fallback playlist for a file the browser's native <audio>/<video> failed to play
+ * directly — only resolves if the server was started with TRANSCODE=1. */
+export function transcodePlaylistUrl(relPath: string): string {
+  return `/api/transcode/playlist.m3u8?path=${encodeURIComponent(relPath)}`;
+}

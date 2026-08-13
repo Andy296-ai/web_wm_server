@@ -1,0 +1,28 @@
+[Unit]
+Description=webOS Tide kiosk (cage/labwc + Chromium)
+# Runs directly on a TTY instead of under a display manager, like a raw autologin shell would —
+# swap in your DM's session mechanism instead if you already run one.
+After=network-online.target seatd.service getty@tty1.service
+Wants=network-online.target seatd.service
+Conflicts=getty@tty1.service
+
+[Service]
+User=kiosk
+Group=kiosk
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+Environment=WEBOS_KIOSK_URL=http://localhost:4000
+Environment=COMPOSITOR=cage
+Environment=XDG_RUNTIME_DIR=/run/user/%U
+ExecStart=/opt/webos-tide/kiosk/start.sh
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical.target

@@ -175,7 +175,9 @@ describe("/ws", () => {
       if (msg.type === "pty:data" && msg.data) buffer += msg.data;
     });
 
-    ws.send(JSON.stringify({ type: "pty:spawn", id: "wire-cwd-root", cols: 80, rows: 24, cwd: "" }));
+    ws.send(
+      JSON.stringify({ type: "pty:spawn", id: "wire-cwd-root", cols: 80, rows: 24, cwd: "" }),
+    );
     await waitFor(() => buffer.length > 0);
 
     ws.send(JSON.stringify({ type: "pty:data", id: "wire-cwd-root", data: "pwd\r" }));

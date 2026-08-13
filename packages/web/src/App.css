@@ -798,6 +798,7 @@ html:not(.noblur) .wbody {
 }
 
 .mediap {
+  position: relative;
   align-items: center;
   justify-content: center;
 }
@@ -821,6 +822,19 @@ video.mediap-el {
   color: var(--dim);
   word-break: break-all;
   text-align: center;
+}
+.mediap-status {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: #00000090;
+  color: var(--acc);
+  font-family: var(--mono);
+  font-size: 11px;
+  z-index: 2;
 }
 
 .photov-canvas {

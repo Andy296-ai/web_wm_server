@@ -6,8 +6,9 @@
   "engines": {
     "node": ">=20"
   },
+  "packageManager": "pnpm@11.3.0",
   "scripts": {
-    "dev": "pnpm -r --parallel --if-present run dev",
+    "dev": "pnpm --filter @webos-tide/shared run build && pnpm -r --parallel --if-present run dev",
     "build": "pnpm -r run build",
     "test": "vitest run",
     "typecheck": "pnpm -r run typecheck",

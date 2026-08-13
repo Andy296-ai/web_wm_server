@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+  Minimal labwc config for kiosk mode: no window decorations/menus/alt-tab, just a single
+  compositor-level keybind to leave the kiosk. See kiosk/README.md for why this uses
+  Ctrl+Alt+End rather than plain Esc (webOS Tide's own page already uses Esc).
+  Installed by kiosk/start.sh into $XDG_CONFIG_HOME/labwc/rc.xml when COMPOSITOR=labwc.
+-->
+<labwc_config>
+  <core>
+    <gap>0</gap>
+  </core>
+  <theme>
+    <cornerRadius>0</cornerRadius>
+  </theme>
+  <keyboard>
+    <keybind key="C-A-End">
+      <!-- Ends the labwc session outright — the systemd unit (or autologin shell) running
+           this compositor exits with it, and Chromium goes down with the session. -->
+      <action name="Exit" />
+    </keybind>
+  </keyboard>
+</labwc_config>

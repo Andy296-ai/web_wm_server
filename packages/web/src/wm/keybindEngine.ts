@@ -38,7 +38,7 @@ async function enterCapture(): Promise<void> {
   }
 }
 
-async function releaseCapture(): Promise<void> {
+function unfullscreenAllWindows(): void {
   for (const w of Object.values(wmStore.getSnapshot().windows)) {
     if (w.fullscreen) wmStore.toggleFullscreen(w.id);
   }
@@ -47,6 +47,10 @@ async function releaseCapture(): Promise<void> {
   } catch {
     // ignore
   }
+}
+
+async function releaseCapture(): Promise<void> {
+  unfullscreenAllWindows();
   if (document.fullscreenElement) {
     try {
       await document.exitFullscreen();
@@ -54,6 +58,18 @@ async function releaseCapture(): Promise<void> {
       // ignore
     }
   }
+}
+
+/**
+ * Without a granted Keyboard Lock (unsupported browser, or the lock request silently failing —
+ * both real possibilities, see enterCapture's catch), Esc isn't interceptable in real fullscreen
+ * and the browser exits it natively on its own, bypassing releaseCapture entirely. Left alone,
+ * the WM model would still think the window is fullscreen while the page is windowed again.
+ * This resyncs on any exit path (native Esc, browser chrome, OS gesture) — a no-op when the exit
+ * already went through releaseCapture, since by then no window is marked fullscreen anymore.
+ */
+function onFullscreenChange(): void {
+  if (!document.fullscreenElement) unfullscreenAllWindows();
 }
 
 function runBind(bind: Bind, callbacks: KeybindCallbacks): void {
@@ -135,6 +151,7 @@ export function installKeybindEngine(callbacks: KeybindCallbacks): () => void {
   }
 
   document.addEventListener("keydown", onKeyDown);
+  document.addEventListener("fullscreenchange", onFullscreenChange);
 
   let wasFullscreen = hasFullscreenWindow();
   const unsubscribeWm = wmStore.subscribe(() => {
@@ -146,6 +163,7 @@ export function installKeybindEngine(callbacks: KeybindCallbacks): () => void {
 
   return () => {
     document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("fullscreenchange", onFullscreenChange);
     unsubscribeWm();
   };
 }
