@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import type { ServerWsMessage } from "@webos-tide/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWsClient } from "./client.js";

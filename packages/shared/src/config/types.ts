@@ -53,6 +53,8 @@ export interface AnimationsConfig {
 
 export type Wallpaper = "waves" | "grid" | "peaks" | "dots" | "flat";
 
+export const DEFAULT_WALLPAPERS: readonly Wallpaper[] = ["waves", "grid", "peaks", "dots", "flat"];
+
 export interface MiscConfig {
   wallpaper: Wallpaper;
   /** CSS color string. */

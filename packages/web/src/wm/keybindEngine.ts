@@ -1,0 +1,151 @@
+import type { Bind } from "@webos-tide/shared";
+import { notify } from "../components/notifications";
+import { configStore } from "../config/configStore";
+import { nextWallpaper } from "../lib/wallpaperActions";
+import type { AppId } from "./types";
+import { matchBind, modsFromEvent, normKey } from "./keybinds";
+import { wmStore } from "./store";
+import type { Direction } from "./types";
+
+interface NavigatorWithKeyboard extends Navigator {
+  keyboard?: { lock?: (keys?: string[]) => Promise<void>; unlock?: () => void };
+}
+
+export interface KeybindCallbacks {
+  toggleLauncher: () => void;
+  closeAllOverlays: () => void;
+  hasOpenOverlay: () => boolean;
+  onExit: () => void;
+}
+
+function wsIdx(arg: string): number {
+  if (arg === "0") return 9;
+  const n = parseInt(arg, 10);
+  return Math.max(0, Math.min(9, (Number.isNaN(n) ? 1 : n) - 1));
+}
+
+function hasFullscreenWindow(): boolean {
+  return Object.values(wmStore.getSnapshot().windows).some((w) => w.fullscreen);
+}
+
+async function enterCapture(): Promise<void> {
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    await (navigator as NavigatorWithKeyboard).keyboard?.lock?.();
+  } catch {
+    // Fullscreen/Keyboard Lock require a user gesture and aren't available everywhere —
+    // the window still becomes fullscreen inside the page either way.
+  }
+}
+
+async function releaseCapture(): Promise<void> {
+  for (const w of Object.values(wmStore.getSnapshot().windows)) {
+    if (w.fullscreen) wmStore.toggleFullscreen(w.id);
+  }
+  try {
+    (navigator as NavigatorWithKeyboard).keyboard?.unlock?.();
+  } catch {
+    // ignore
+  }
+  if (document.fullscreenElement) {
+    try {
+      await document.exitFullscreen();
+    } catch {
+      // ignore
+    }
+  }
+}
+
+function runBind(bind: Bind, callbacks: KeybindCallbacks): void {
+  const focusedId = wmStore.getSnapshot().focusedId;
+  switch (bind.action) {
+    case "exec":
+      wmStore.openApp(bind.arg as AppId);
+      break;
+    case "launcher":
+      callbacks.toggleLauncher();
+      break;
+    case "killactive":
+      if (focusedId) wmStore.kill(focusedId);
+      break;
+    case "togglefloating":
+      if (focusedId) wmStore.toggleFloat(focusedId);
+      break;
+    case "fullscreen":
+      if (focusedId) wmStore.toggleFullscreen(focusedId);
+      break;
+    case "workspace":
+      wmStore.switchWorkspace(wsIdx(bind.arg));
+      break;
+    case "movetoworkspace":
+      if (focusedId) wmStore.moveToWorkspace(focusedId, wsIdx(bind.arg));
+      break;
+    case "focus":
+      wmStore.focusDir(bind.arg as Direction);
+      break;
+    case "swap":
+      wmStore.swapDir(bind.arg as Direction);
+      break;
+    case "resize":
+      wmStore.resizeDir(bind.arg as Direction);
+      break;
+    case "cyclefocus":
+      wmStore.cycleFocus();
+      break;
+    case "wallpaper":
+      nextWallpaper();
+      break;
+    case "reload":
+      void configStore.fetchConfig().then(() => notify("Конфигурация", "webos.conf перезагружен"));
+      break;
+    case "exit":
+      callbacks.onExit();
+      break;
+  }
+}
+
+/**
+ * Single global keydown listener: reads binds/focus fresh from the stores on every keystroke
+ * (not via closures) so a config reload never leaves stale binds active. Esc's meaning per
+ * SPEC ("тумблер режима захвата клавиатуры... вне захвата не перехватывается") is read here as
+ * tied to fullscreen: SUPER+M enters fullscreen + requests navigator.keyboard.lock() (below),
+ * and Esc is what releases that capture; with nothing captured and no overlay open, Esc is left
+ * untouched for the browser. See docs/decisions.md.
+ */
+export function installKeybindEngine(callbacks: KeybindCallbacks): () => void {
+  function onKeyDown(e: KeyboardEvent): void {
+    const key = normKey(e);
+    const mods = modsFromEvent(e);
+    const binds = configStore.getSnapshot().config.binds;
+    const bind = matchBind(binds, key, mods);
+    if (bind) {
+      e.preventDefault();
+      e.stopPropagation();
+      runBind(bind, callbacks);
+      return;
+    }
+    if (key === "ESCAPE") {
+      if (hasFullscreenWindow()) {
+        e.preventDefault();
+        void releaseCapture();
+      } else if (callbacks.hasOpenOverlay()) {
+        callbacks.closeAllOverlays();
+      }
+    }
+  }
+
+  document.addEventListener("keydown", onKeyDown);
+
+  let wasFullscreen = hasFullscreenWindow();
+  const unsubscribeWm = wmStore.subscribe(() => {
+    const isFullscreen = hasFullscreenWindow();
+    if (isFullscreen && !wasFullscreen) void enterCapture();
+    else if (!isFullscreen && wasFullscreen) void releaseCapture();
+    wasFullscreen = isFullscreen;
+  });
+
+  return () => {
+    document.removeEventListener("keydown", onKeyDown);
+    unsubscribeWm();
+  };
+}

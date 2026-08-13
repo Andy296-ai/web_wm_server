@@ -1,8 +1,6 @@
 import { colorToRgb, parseBorder, parseColor } from "./color.js";
 import { DEFAULT_WEBOS_CONFIG } from "./defaults.js";
-import type { ParsedConf, Wallpaper, WebosConfig } from "./types.js";
-
-const WALLPAPERS: Wallpaper[] = ["waves", "grid", "peaks", "dots", "flat"];
+import { DEFAULT_WALLPAPERS, type ParsedConf, type Wallpaper, type WebosConfig } from "./types.js";
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -36,7 +34,7 @@ export function resolveConfig(parsed: ParsedConf): WebosConfig {
   const inactiveBorder = parseColor(get("general:col.inactive_border")) ?? d.general.inactiveBorder;
 
   const wallpaperRaw = (get("misc:wallpaper") ?? d.misc.wallpaper).toLowerCase() as Wallpaper;
-  const wallpaper = WALLPAPERS.includes(wallpaperRaw) ? wallpaperRaw : "waves";
+  const wallpaper = DEFAULT_WALLPAPERS.includes(wallpaperRaw) ? wallpaperRaw : "waves";
 
   const accent = parseColor(get("misc:accent")) ?? d.misc.accent;
   const accentRgb = colorToRgb(get("misc:accent")) ?? d.misc.accentRgb;
