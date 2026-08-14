@@ -173,6 +173,13 @@ export function Files() {
     else notify("Обои", "Не удалось сохранить — проверьте webos.conf", "err");
   }
 
+  async function handleSlideshowHere(): Promise<void> {
+    await configStore.patchValue("misc:slideshow_dir", currentPath);
+    const res = await configStore.patchValue("misc:slideshow_enabled", "true");
+    if (res.ok) notify("Обои", `Слайд-шоу из «${currentPath || "~"}»`);
+    else notify("Обои", "Не удалось сохранить — проверьте webos.conf", "err");
+  }
+
   function handleDownload(): void {
     if (!selected) return;
     const a = document.createElement("a");
@@ -221,6 +228,9 @@ export function Files() {
           onClick={() => void handleSetWallpaper()}
         >
           Обои
+        </button>
+        <button className="btn" onClick={() => void handleSlideshowHere()}>
+          Слайд-шоу отсюда
         </button>
         <button
           className="btn"

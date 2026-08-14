@@ -93,6 +93,13 @@ export function resolveConfig(parsed: ParsedConf): WebosConfig {
       wallpaperFit: wallpaperFit(get("misc:wallpaper_fit"), d.misc.wallpaperFit),
       wallpaperBlur: clamp(num(get("misc:wallpaper_blur"), d.misc.wallpaperBlur), 0, 40),
       wallpaperDim: clamp(num(get("misc:wallpaper_dim"), d.misc.wallpaperDim), 0, 1),
+      slideshowEnabled: bool(get("misc:slideshow_enabled"), d.misc.slideshowEnabled),
+      slideshowDir: get("misc:slideshow_dir") ?? d.misc.slideshowDir,
+      slideshowIntervalSec: clamp(
+        num(get("misc:slideshow_interval"), d.misc.slideshowIntervalSec),
+        3,
+        3600,
+      ),
       accent,
       accentRgb,
       hostname: get("misc:hostname") ?? d.misc.hostname,

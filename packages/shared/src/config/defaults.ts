@@ -43,6 +43,9 @@ misc {
     # wallpaper_fit = cover               # cover | contain | tile | center
     # wallpaper_blur = 0                  # px, 0-40
     # wallpaper_dim = 0                   # затемнение поверх, 0-1
+    # slideshow_enabled = false           # true — обои циклом из slideshow_dir
+    # slideshow_dir = pics                # путь внутри файлового джейла
+    # slideshow_interval = 30             # секунды, минимум 3
     accent = $accent
     hostname = webos
 }
@@ -126,6 +129,9 @@ export const DEFAULT_WEBOS_CONFIG: WebosConfig = {
     wallpaperFit: "cover",
     wallpaperBlur: 0,
     wallpaperDim: 0,
+    slideshowEnabled: false,
+    slideshowDir: "",
+    slideshowIntervalSec: 30,
     accent: "rgba(67, 217, 173, 1.000)",
     accentRgb: [67, 217, 173],
     hostname: "webos",

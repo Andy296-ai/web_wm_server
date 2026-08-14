@@ -84,6 +84,12 @@ export interface MiscConfig {
   wallpaperBlur: number;
   /** Dark overlay opacity 0-1, 0 = off. */
   wallpaperDim: number;
+  /** Rotate through every image in `slideshowDir` every `slideshowIntervalSec`, instead of a
+   * fixed `wallpaperImage` — client-side only (see docs/decisions.md), fit/blur/dim still apply. */
+  slideshowEnabled: boolean;
+  /** FS-jail-relative directory to rotate images from. */
+  slideshowDir: string;
+  slideshowIntervalSec: number;
   /** CSS color string. */
   accent: string;
   /** [r,g,b] for canvas-based wallpaper rendering. */

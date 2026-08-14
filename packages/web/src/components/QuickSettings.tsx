@@ -173,29 +173,61 @@ export function QuickSettings({ onOpenConf }: QuickSettingsProps): ReactNode {
           <WallpaperThumb
             key={name}
             name={name}
-            active={!config.misc.wallpaperImage && config.misc.wallpaper === name}
+            active={
+              !config.misc.wallpaperImage &&
+              !config.misc.slideshowEnabled &&
+              config.misc.wallpaper === name
+            }
             accentRgb={config.misc.accentRgb}
             onClick={() => {
               patch("misc:wallpaper", name);
-              // Switching to a procedural pattern only has an effect once any picture wallpaper
-              // is cleared — Wallpaper.tsx prefers wallpaperImage whenever it's set.
+              // Switching to a procedural pattern only has an effect once any picture/slideshow
+              // wallpaper is cleared — Wallpaper.tsx prefers those whenever they're active.
               if (config.misc.wallpaperImage) patch("misc:wallpaper_image", "");
+              if (config.misc.slideshowEnabled) patch("misc:slideshow_enabled", "false");
               notify("Обои", name);
             }}
           />
         ))}
       </div>
 
-      {config.misc.wallpaperImage && (
+      {config.misc.slideshowDir && (
+        <div className="q-row">
+          <label>Слайд-шоу из «{config.misc.slideshowDir}»</label>
+          <input
+            type="checkbox"
+            checked={config.misc.slideshowEnabled}
+            onChange={(e) => patch("misc:slideshow_enabled", String(e.target.checked))}
+          />
+        </div>
+      )}
+      {config.misc.slideshowEnabled && (
+        <QRow
+          label="Интервал, с"
+          min={3}
+          max={300}
+          value={config.misc.slideshowIntervalSec}
+          onChange={(v) => patch("misc:slideshow_interval", String(v))}
+        />
+      )}
+
+      {(config.misc.wallpaperImage || config.misc.slideshowEnabled) && (
         <>
-          <div className="q-row">
-            <label>Картинка</label>
-            <output
-              style={{ flex: 1, textAlign: "right", overflow: "hidden", textOverflow: "ellipsis" }}
-            >
-              {config.misc.wallpaperImage.split("/").pop()}
-            </output>
-          </div>
+          {config.misc.wallpaperImage && !config.misc.slideshowEnabled && (
+            <div className="q-row">
+              <label>Картинка</label>
+              <output
+                style={{
+                  flex: 1,
+                  textAlign: "right",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {config.misc.wallpaperImage.split("/").pop()}
+              </output>
+            </div>
+          )}
           <div className="q-pills">
             {(["cover", "contain", "tile", "center"] as const).map((fit) => (
               <button

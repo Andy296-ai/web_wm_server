@@ -92,4 +92,27 @@ describe("resolveConfig", () => {
     expect(config.misc.wallpaperBlur).toBe(40);
     expect(config.misc.wallpaperDim).toBe(1);
   });
+
+  it("defaults the slideshow fields to disabled/30s", () => {
+    const config = resolveConfig(parseConf(""));
+    expect(config.misc.slideshowEnabled).toBe(false);
+    expect(config.misc.slideshowDir).toBe("");
+    expect(config.misc.slideshowIntervalSec).toBe(30);
+  });
+
+  it("resolves slideshow_enabled/_dir/_interval", () => {
+    const config = resolveConfig(
+      parseConf(
+        `misc {\n    slideshow_enabled = true\n    slideshow_dir = pics\n    slideshow_interval = 10\n}\n`,
+      ),
+    );
+    expect(config.misc.slideshowEnabled).toBe(true);
+    expect(config.misc.slideshowDir).toBe("pics");
+    expect(config.misc.slideshowIntervalSec).toBe(10);
+  });
+
+  it("clamps slideshow_interval into [3, 3600]", () => {
+    const config = resolveConfig(parseConf(`misc {\n    slideshow_interval = 0\n}\n`));
+    expect(config.misc.slideshowIntervalSec).toBe(3);
+  });
 });

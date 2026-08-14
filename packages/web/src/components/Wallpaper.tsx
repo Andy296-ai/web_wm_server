@@ -1,8 +1,52 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useConfig } from "../config/useConfig";
 import { configStore } from "../config/configStore";
-import { mediaUrl } from "../lib/fsApi";
+import { listDir, mediaUrl } from "../lib/fsApi";
 import { drawWallpaper } from "../lib/wallpaper";
+
+const IMAGE_EXT = new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"]);
+
+/**
+ * Rotates through every image in `dir` every `intervalSec` — deliberately client-side only, not
+ * written back to webos.conf on each tick (a config write per rotation would spam the file and
+ * broadcast a `config:update` to every connected client for no reason). A page reload just picks
+ * a fresh starting image from the same directory, which is an acceptable trade for not treating
+ * "which wallpaper is showing right now" as persistent state. See docs/decisions.md.
+ */
+function useSlideshowImage(enabled: boolean, dir: string, intervalSec: number): string | null {
+  const [images, setImages] = useState<string[]>([]);
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    // Stale `images`/`index` from a previous enabled period are harmless — the return value
+    // below is gated on `enabled && dir` too, so nothing stale is ever visible.
+    if (!enabled || !dir) return;
+    let cancelled = false;
+    void listDir(dir)
+      .then((res) => {
+        if (cancelled) return;
+        const found = res.entries
+          .filter((e) => !e.isDir && IMAGE_EXT.has(e.name.split(".").pop()?.toLowerCase() ?? ""))
+          .map((e) => e.path);
+        setImages(found);
+        setIndex(found.length > 0 ? Math.floor(Math.random() * found.length) : 0);
+      })
+      .catch(() => setImages([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, dir]);
+
+  useEffect(() => {
+    if (!enabled || images.length < 2) return;
+    const timer = setInterval(() => {
+      setIndex((i) => (i + 1) % images.length);
+    }, intervalSec * 1000);
+    return () => clearInterval(timer);
+  }, [enabled, images, intervalSec]);
+
+  return enabled && dir ? (images[index] ?? null) : null;
+}
 
 /** Raster image mode: a `wallpaper_image` path is set in webos.conf — CSS background-* handles
  * all four fit modes uniformly (a plain <img> can't do "tile" cleanly). Blurring the background
@@ -92,12 +136,23 @@ function ProceduralWallpaper() {
 
 export function Wallpaper() {
   const config = useConfig();
-  const { wallpaperImage, wallpaperFit, wallpaperBlur, wallpaperDim } = config.misc;
+  const {
+    wallpaperImage,
+    wallpaperFit,
+    wallpaperBlur,
+    wallpaperDim,
+    slideshowEnabled,
+    slideshowDir,
+    slideshowIntervalSec,
+  } = config.misc;
 
-  if (wallpaperImage) {
+  const slideshowImage = useSlideshowImage(slideshowEnabled, slideshowDir, slideshowIntervalSec);
+  const currentImage = slideshowEnabled ? slideshowImage : wallpaperImage;
+
+  if (currentImage) {
     return (
       <ImageWallpaper
-        path={wallpaperImage}
+        path={currentImage}
         fit={wallpaperFit}
         blur={wallpaperBlur}
         dim={wallpaperDim}
