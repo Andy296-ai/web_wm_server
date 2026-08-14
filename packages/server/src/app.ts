@@ -14,6 +14,7 @@ import { registerTranscodeRoutes } from "./routes/transcode.js";
 import { registerWsRoute } from "./routes/ws.js";
 import { createConfigStore } from "./services/configStore.js";
 import { createPtyManager } from "./services/ptyManager.js";
+import { SysmonHub } from "./services/sysmonHub.js";
 import { resolveShell } from "./util/resolveShell.js";
 
 export interface BuildAppOptions {
@@ -40,6 +41,8 @@ export async function buildApp(options: BuildAppOptions = {}) {
   const fsRoot = resolveFsRoot(env);
   const ptyManager = createPtyManager({ shell: resolveShell(env.WEBSOS_SHELL) });
   app.addHook("onClose", () => ptyManager.dispose());
+  const sysmonHub = new SysmonHub();
+  app.addHook("onClose", () => sysmonHub.dispose());
 
   app.get("/api/health", async () => ({ ok: true, shared: SHARED_PACKAGE_NAME }));
   registerAuthRoutes(app, { authPassword: env.AUTH_PASSWORD, cookieSecure: env.COOKIE_SECURE });
@@ -48,7 +51,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
   registerMediaRoutes(app, fsRoot);
   registerTranscodeRoutes(app, fsRoot, env.TRANSCODE);
   registerThemeRoutes(app, resolveHyprSrc(env));
-  registerWsRoute(app, ptyManager, fsRoot);
+  registerWsRoute(app, ptyManager, fsRoot, sysmonHub);
 
   return app;
 }

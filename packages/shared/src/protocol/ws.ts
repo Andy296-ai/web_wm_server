@@ -52,17 +52,62 @@ export const PtyExitMessageSchema = z.object({
   signal: z.number().int().optional(),
 });
 
+/** Starts (or restarts) periodic `sysmon:stats` pushes to this socket — one subscription per
+ * socket, not per-session like PTY (there's only one system to watch). */
+export const SysmonSubscribeMessageSchema = z.object({ type: z.literal("sysmon:subscribe") });
+export const SysmonUnsubscribeMessageSchema = z.object({ type: z.literal("sysmon:unsubscribe") });
+
+/** Restricted server-side to processes owned by the server's own OS user, re-checked at kill
+ * time regardless of what the client-supplied snapshot claimed — see docs/decisions.md. */
+export const SysmonKillMessageSchema = z.object({
+  type: z.literal("sysmon:kill"),
+  pid: z.number().int().positive(),
+});
+
+const ProcessInfoSchema = z.object({
+  pid: z.number().int().positive(),
+  name: z.string(),
+  cpuPercent: z.number(),
+  memKb: z.number(),
+  ownedByCurrentUser: z.boolean(),
+});
+
+export const SysmonStatsMessageSchema = z.object({
+  type: z.literal("sysmon:stats"),
+  cpuPercent: z.number(),
+  memTotalKb: z.number(),
+  memUsedKb: z.number(),
+  uptimeSec: z.number(),
+  netRxBps: z.number(),
+  netTxBps: z.number(),
+  disks: z.array(z.object({ mount: z.string(), totalKb: z.number(), usedKb: z.number() })),
+  processes: z.array(ProcessInfoSchema),
+});
+
+export const SysmonKillResultMessageSchema = z.object({
+  type: z.literal("sysmon:killResult"),
+  pid: z.number().int().positive(),
+  ok: z.boolean(),
+  error: z.string().optional(),
+});
+
 export const ClientWsMessageSchema = z.discriminatedUnion("type", [
   PtySpawnMessageSchema,
   PtyAttachMessageSchema,
   PtyDataMessageSchema,
   PtyResizeMessageSchema,
   PtyKillMessageSchema,
+  SysmonSubscribeMessageSchema,
+  SysmonUnsubscribeMessageSchema,
+  SysmonKillMessageSchema,
 ]);
 export type ClientWsMessage = z.infer<typeof ClientWsMessageSchema>;
 
 export const ServerWsMessageSchema = z.discriminatedUnion("type", [
   PtyDataMessageSchema,
   PtyExitMessageSchema,
+  SysmonStatsMessageSchema,
+  SysmonKillResultMessageSchema,
 ]);
 export type ServerWsMessage = z.infer<typeof ServerWsMessageSchema>;
+export type ProcessInfo = z.infer<typeof ProcessInfoSchema>;

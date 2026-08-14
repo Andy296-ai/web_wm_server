@@ -837,6 +837,97 @@ html:not(.noblur) .wbody {
   font-size: 12.5px;
 }
 
+/* ============ МОНИТОР ============ */
+.sysmon {
+  height: 100%;
+  overflow-y: auto;
+  padding: 18px 22px;
+}
+.sm-gauges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.sm-gauge {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
+  border: 1px solid var(--line);
+}
+.sm-gauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11.5px;
+  color: var(--dim);
+  margin-bottom: 6px;
+}
+.sm-gauge-head b {
+  font-family: var(--mono);
+  color: var(--ink);
+  font-size: 13px;
+}
+.sm-gauge-bar {
+  height: 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  overflow: hidden;
+}
+.sm-gauge-fill {
+  height: 100%;
+  background: var(--grad);
+  transition: width 0.3s var(--ease);
+}
+.sm-gauge-detail {
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--faint);
+}
+.sm-chips {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.sm-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.sm-toolbar .s-ext-input {
+  max-width: 280px;
+}
+.sm-table {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.sm-row {
+  display: grid;
+  grid-template-columns: 70px 1fr 70px 90px 100px;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 12px;
+  font-size: 12.5px;
+}
+.sm-row:not(.sm-head):hover {
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
+}
+.sm-head {
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+.sm-body {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
 .editor {
   height: 100%;
   display: flex;

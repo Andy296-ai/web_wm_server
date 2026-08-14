@@ -105,6 +105,14 @@ export function SettingsIcon() {
   );
 }
 
+export function MonitorIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M1.5 9.5l2.5-4 2 5.5 2-8 2 6.5 1.5-3h2.5" />
+    </svg>
+  );
+}
+
 const APP_ICONS: Record<AppId, () => React.JSX.Element> = {
   terminal: TermIcon,
   files: FilesIcon,
@@ -112,6 +120,7 @@ const APP_ICONS: Record<AppId, () => React.JSX.Element> = {
   notes: NotesIcon,
   about: InfoIcon,
   settings: SettingsIcon,
+  monitor: MonitorIcon,
   editor: EditorIcon,
   pdf: PdfIcon,
   media: MediaIcon,

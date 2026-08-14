@@ -57,3 +57,47 @@ describe("ServerWsMessageSchema", () => {
     ).toBe(false);
   });
 });
+
+describe("sysmon messages", () => {
+  it("accepts subscribe/unsubscribe/kill on the client side", () => {
+    expect(ClientWsMessageSchema.safeParse({ type: "sysmon:subscribe" }).success).toBe(true);
+    expect(ClientWsMessageSchema.safeParse({ type: "sysmon:unsubscribe" }).success).toBe(true);
+    expect(ClientWsMessageSchema.safeParse({ type: "sysmon:kill", pid: 123 }).success).toBe(true);
+  });
+
+  it("rejects a non-positive pid", () => {
+    expect(ClientWsMessageSchema.safeParse({ type: "sysmon:kill", pid: 0 }).success).toBe(false);
+    expect(ClientWsMessageSchema.safeParse({ type: "sysmon:kill", pid: -1 }).success).toBe(false);
+  });
+
+  it("accepts a full stats snapshot on the server side", () => {
+    const msg = {
+      type: "sysmon:stats",
+      cpuPercent: 12.5,
+      memTotalKb: 8_000_000,
+      memUsedKb: 4_000_000,
+      uptimeSec: 12345,
+      netRxBps: 1024,
+      netTxBps: 512,
+      disks: [{ mount: "/", totalKb: 100_000_000, usedKb: 40_000_000 }],
+      processes: [
+        { pid: 1, name: "init", cpuPercent: 0.1, memKb: 1000, ownedByCurrentUser: false },
+      ],
+    };
+    expect(ServerWsMessageSchema.safeParse(msg).success).toBe(true);
+  });
+
+  it("accepts a kill result, with or without an error", () => {
+    expect(
+      ServerWsMessageSchema.safeParse({ type: "sysmon:killResult", pid: 1, ok: true }).success,
+    ).toBe(true);
+    expect(
+      ServerWsMessageSchema.safeParse({
+        type: "sysmon:killResult",
+        pid: 1,
+        ok: false,
+        error: "not owned by you",
+      }).success,
+    ).toBe(true);
+  });
+});

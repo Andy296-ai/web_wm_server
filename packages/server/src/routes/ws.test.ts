@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { mkdirSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -182,5 +183,85 @@ describe("/ws", () => {
 
     ws.send(JSON.stringify({ type: "pty:data", id: "wire-cwd-root", data: "pwd\r" }));
     await waitFor(() => buffer.includes(realpathSync(fsRoot)));
+  });
+
+  it("streams real sysmon:stats snapshots after subscribing", async () => {
+    const { app } = await buildTestApp();
+    openApp = app;
+    const port = await listen(app);
+    const cookie = await loginCookie(app);
+
+    const ws = await connect(port, cookie);
+    openSockets.push(ws);
+
+    const stats: unknown[] = [];
+    ws.on("message", (raw) => {
+      const msg = JSON.parse(raw.toString()) as { type: string };
+      if (msg.type === "sysmon:stats") stats.push(msg);
+    });
+
+    ws.send(JSON.stringify({ type: "sysmon:subscribe" }));
+    await waitFor(() => stats.length > 0);
+
+    const snapshot = stats[0] as { memTotalKb: number; processes: unknown[] };
+    expect(snapshot.memTotalKb).toBeGreaterThan(0);
+    expect(Array.isArray(snapshot.processes)).toBe(true);
+  });
+
+  it("really kills a real child process the server owns via sysmon:kill", async () => {
+    const { app } = await buildTestApp();
+    openApp = app;
+    const port = await listen(app);
+    const cookie = await loginCookie(app);
+
+    const ws = await connect(port, cookie);
+    openSockets.push(ws);
+
+    const child = spawn("sleep", ["30"]);
+    await new Promise<void>((resolve, reject) => {
+      child.once("spawn", () => resolve());
+      child.once("error", reject);
+    });
+
+    // Attached BEFORE sending the kill — the real SIGTERM can land and fire "exit" faster than
+    // this test gets around to awaiting killResult, and ChildProcess doesn't replay missed
+    // events to a listener attached after the fact.
+    const exitPromise = new Promise<{ signal: string | null }>((resolve) => {
+      child.once("exit", (_code, signal) => resolve({ signal }));
+    });
+
+    let killResult: { ok: boolean; pid: number } | undefined;
+    ws.on("message", (raw) => {
+      const msg = JSON.parse(raw.toString()) as { type: string; ok?: boolean; pid?: number };
+      if (msg.type === "sysmon:killResult") killResult = msg as { ok: boolean; pid: number };
+    });
+
+    ws.send(JSON.stringify({ type: "sysmon:kill", pid: child.pid }));
+    await waitFor(() => killResult !== undefined);
+    expect(killResult?.ok).toBe(true);
+    expect(killResult?.pid).toBe(child.pid);
+
+    const exit = await exitPromise;
+    expect(exit.signal).toBe("SIGTERM");
+  });
+
+  it("refuses to kill a process it doesn't own over the wire", async () => {
+    const { app } = await buildTestApp();
+    openApp = app;
+    const port = await listen(app);
+    const cookie = await loginCookie(app);
+
+    const ws = await connect(port, cookie);
+    openSockets.push(ws);
+
+    let killResult: { ok: boolean; error?: string } | undefined;
+    ws.on("message", (raw) => {
+      const msg = JSON.parse(raw.toString()) as { type: string; ok?: boolean; error?: string };
+      if (msg.type === "sysmon:killResult") killResult = msg as { ok: boolean; error?: string };
+    });
+
+    ws.send(JSON.stringify({ type: "sysmon:kill", pid: 1 }));
+    await waitFor(() => killResult !== undefined);
+    expect(killResult?.ok).toBe(false);
   });
 });

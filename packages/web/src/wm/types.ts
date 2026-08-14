@@ -5,6 +5,7 @@ export type AppId =
   | "notes"
   | "about"
   | "settings"
+  | "monitor"
   | "editor"
   | "pdf"
   | "media"

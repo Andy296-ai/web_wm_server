@@ -137,6 +137,47 @@ describe("createWsClient", () => {
     expect(got).toHaveLength(0);
   });
 
+  it("onMessage receives every incoming message, including id-less ones like sysmon:stats", () => {
+    const client = createWsClient("ws://test/ws", {
+      WebSocketImpl: FakeWebSocket as unknown as typeof WebSocket,
+    });
+    latest().simulateOpen();
+
+    const got: ServerWsMessage[] = [];
+    client.onMessage((m) => got.push(m));
+
+    latest().simulateMessage({ type: "pty:data", id: "a", data: "hi" });
+    latest().simulateMessage({
+      type: "sysmon:stats",
+      cpuPercent: 1,
+      memTotalKb: 100,
+      memUsedKb: 50,
+      uptimeSec: 10,
+      netRxBps: 0,
+      netTxBps: 0,
+      disks: [],
+      processes: [],
+    });
+
+    expect(got).toHaveLength(2);
+    expect(got[1]?.type).toBe("sysmon:stats");
+  });
+
+  it("onMessage unsubscribe stops further delivery", () => {
+    const client = createWsClient("ws://test/ws", {
+      WebSocketImpl: FakeWebSocket as unknown as typeof WebSocket,
+    });
+    latest().simulateOpen();
+
+    const got: ServerWsMessage[] = [];
+    const unsubscribe = client.onMessage((m) => got.push(m));
+    latest().simulateMessage({ type: "pty:data", id: "a", data: "one" });
+    unsubscribe();
+    latest().simulateMessage({ type: "pty:data", id: "a", data: "two" });
+
+    expect(got).toHaveLength(1);
+  });
+
   it("reconnects with backoff after a close, and fires onStatusChange('open') again", () => {
     vi.useFakeTimers();
     const client = createWsClient("ws://test/ws", {

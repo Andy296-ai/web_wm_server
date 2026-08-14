@@ -12,6 +12,9 @@ export interface WsClient {
   send(msg: ClientWsMessage): void;
   /** Routes incoming pty:data/pty:exit messages for session `id` to `listener`. */
   subscribe(id: string, listener: DataListener): () => void;
+  /** Every incoming message, regardless of id — for message families with no per-session id to
+   * key on (there's one system to monitor, not one per subscriber), unlike PTY sessions. */
+  onMessage(listener: DataListener): () => void;
   onStatusChange(listener: StatusListener): () => void;
   getStatus(): WsStatus;
 }
@@ -29,6 +32,7 @@ export interface CreateWsClientOptions {
 export function createWsClient(url: string, options: CreateWsClientOptions = {}): WsClient {
   const WebSocketImpl = options.WebSocketImpl ?? WebSocket;
   const idListeners = new Map<string, Set<DataListener>>();
+  const messageListeners = new Set<DataListener>();
   const statusListeners = new Set<StatusListener>();
   let status: WsStatus = "connecting";
   let socket: WebSocket | null = null;
@@ -68,7 +72,8 @@ export function createWsClient(url: string, options: CreateWsClientOptions = {})
       }
       const result = ServerWsMessageSchema.safeParse(parsed);
       if (!result.success) return;
-      idListeners.get(result.data.id)?.forEach((listener) => listener(result.data));
+      if ("id" in result.data) idListeners.get(result.data.id)?.forEach((l) => l(result.data));
+      messageListeners.forEach((l) => l(result.data));
     });
     ws.addEventListener("close", () => {
       if (socket === ws) socket = null;
@@ -99,6 +104,10 @@ export function createWsClient(url: string, options: CreateWsClientOptions = {})
         set.delete(listener);
         if (set.size === 0) idListeners.delete(id);
       };
+    },
+    onMessage(listener) {
+      messageListeners.add(listener);
+      return () => messageListeners.delete(listener);
     },
     onStatusChange(listener) {
       statusListeners.add(listener);

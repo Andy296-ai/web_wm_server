@@ -9,6 +9,7 @@ import { Notes } from "./Notes";
 import { PdfViewer } from "./PdfViewer";
 import { PhotoViewer } from "./PhotoViewer";
 import { Settings } from "./Settings";
+import { SystemMonitor } from "./SystemMonitor";
 
 export function AppContent({ appId, windowId }: { appId: AppId; windowId: string }) {
   switch (appId) {
@@ -32,5 +33,7 @@ export function AppContent({ appId, windowId }: { appId: AppId; windowId: string
       return <About />;
     case "settings":
       return <Settings />;
+    case "monitor":
+      return <SystemMonitor />;
   }
 }

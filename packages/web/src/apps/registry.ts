@@ -81,6 +81,13 @@ export const APPS: Record<AppId, AppDef> = {
     keywords: "настройки settings параметры конфигурация",
     singleton: true,
   },
+  monitor: {
+    id: "monitor",
+    title: "Монитор",
+    size: [760, 560],
+    keywords: "монитор система процессы cpu память диск сеть top htop",
+    singleton: true,
+  },
 };
 
 /** Apps that make sense standalone at boot (`exec-once = <id>`) — everything except editor/pdf/
@@ -94,4 +101,5 @@ export const BOOT_LAUNCHABLE_APP_IDS: readonly AppId[] = [
   "notes",
   "about",
   "settings",
+  "monitor",
 ];
