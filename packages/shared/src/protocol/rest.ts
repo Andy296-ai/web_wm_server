@@ -60,6 +60,38 @@ export const FsUploadQuerySchema = z.object({
   path: RelPathSchema.min(1),
 });
 
+// ---- /api/docker (only if the Docker socket is actually reachable) ----
+
+export interface DockerStatusResponse {
+  available: boolean;
+}
+
+export interface DockerContainer {
+  id: string;
+  name: string;
+  image: string;
+  state: string;
+  status: string;
+}
+
+export interface DockerContainersResponse {
+  containers: DockerContainer[];
+}
+
+export interface DockerImage {
+  id: string;
+  tags: string[];
+  sizeBytes: number;
+}
+
+export interface DockerImagesResponse {
+  images: DockerImage[];
+}
+
+export interface DockerLogsResponse {
+  text: string;
+}
+
 // ---- /api/transcode (TRANSCODE=1 only) ----
 
 export const TranscodePlaylistQuerySchema = z.object({

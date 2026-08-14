@@ -928,6 +928,124 @@ html:not(.noblur) .wbody {
   overflow-y: auto;
 }
 
+/* ============ DOCKER ============ */
+.docker-app {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.dk-table {
+  margin: 0 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.dk-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px minmax(220px, 300px);
+  gap: 8px;
+  align-items: center;
+  padding: 7px 12px;
+  font-size: 12.5px;
+}
+.dk-row-img {
+  grid-template-columns: minmax(0, 1fr) 120px;
+}
+.dk-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.dk-identity b,
+.dk-row > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-identity span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.dk-row:not(.dk-head):hover {
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
+}
+.dk-head {
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+.dk-body {
+  max-height: 420px;
+  overflow-y: auto;
+}
+.dk-badge {
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-size: 10.5px;
+  font-family: var(--mono);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--dim);
+}
+.dk-badge.dk-running {
+  background: color-mix(in srgb, var(--acc) 18%, transparent);
+  color: var(--acc);
+}
+.dk-badge.dk-exited,
+.dk-badge.dk-dead {
+  background: color-mix(in srgb, var(--coral) 15%, transparent);
+  color: var(--coral);
+}
+.dk-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.dk-actions .btn {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+.dk-logs {
+  position: absolute;
+  inset: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  z-index: 5;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+}
+.dk-logs-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.dk-logs-head div {
+  display: flex;
+  gap: 8px;
+}
+.dk-logs-body {
+  flex: 1;
+  overflow: auto;
+  margin: 0;
+  padding: 12px 14px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  white-space: pre-wrap;
+  color: var(--ink);
+}
+
 .editor {
   height: 100%;
   display: flex;

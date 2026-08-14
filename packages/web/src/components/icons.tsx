@@ -113,6 +113,20 @@ export function MonitorIcon() {
   );
 }
 
+export function DockerIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+      <rect x="1" y="7" width="2.4" height="2.4" />
+      <rect x="4" y="7" width="2.4" height="2.4" />
+      <rect x="7" y="7" width="2.4" height="2.4" />
+      <rect x="4" y="4" width="2.4" height="2.4" />
+      <rect x="7" y="4" width="2.4" height="2.4" />
+      <rect x="7" y="1" width="2.4" height="2.4" />
+      <path d="M0.5 9.8c1 3 3.5 4.2 6.5 4.2 4 0 6.7-2 7.7-5.4-.6.2-1.4.3-2 .1-.3-1-1.2-1.6-1.2-1.6s-1 .8-.7 2c-.3.2-1 .4-1.8.4H1.2" />
+    </svg>
+  );
+}
+
 const APP_ICONS: Record<AppId, () => React.JSX.Element> = {
   terminal: TermIcon,
   files: FilesIcon,
@@ -121,6 +135,7 @@ const APP_ICONS: Record<AppId, () => React.JSX.Element> = {
   about: InfoIcon,
   settings: SettingsIcon,
   monitor: MonitorIcon,
+  docker: DockerIcon,
   editor: EditorIcon,
   pdf: PdfIcon,
   media: MediaIcon,

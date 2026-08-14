@@ -88,6 +88,13 @@ export const APPS: Record<AppId, AppDef> = {
     keywords: "монитор система процессы cpu память диск сеть top htop",
     singleton: true,
   },
+  docker: {
+    id: "docker",
+    title: "Docker",
+    size: [920, 580],
+    keywords: "docker контейнеры образы containers images",
+    singleton: true,
+  },
 };
 
 /** Apps that make sense standalone at boot (`exec-once = <id>`) — everything except editor/pdf/
@@ -102,4 +109,5 @@ export const BOOT_LAUNCHABLE_APP_IDS: readonly AppId[] = [
   "about",
   "settings",
   "monitor",
+  "docker",
 ];

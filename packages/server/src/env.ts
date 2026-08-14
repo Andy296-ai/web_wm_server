@@ -26,6 +26,10 @@ const EnvSchema = z.object({
   /** Root of a Caelestia/Hyprland dotfile tree for `GET /api/theme/caelestia-scheme` (same
    * variable `pnpm import:hypr` reads). Defaults to ~/.config/hypr. */
   HYPR_SRC: z.string().optional(),
+  /** Docker Engine API socket for /api/docker/*. Defaults to /var/run/docker.sock — the panel
+   * only activates if this is actually reachable (no daemon/setup required by default; see
+   * docs/decisions.md). */
+  DOCKER_SOCKET: z.string().optional(),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
@@ -52,4 +56,9 @@ export function resolveFsRoot(env: Pick<Env, "WEBSOS_ROOT">): string {
 /** `$HYPR_SRC` or `~/.config/hypr` — same default `pnpm import:hypr` uses. */
 export function resolveHyprSrc(env: Pick<Env, "HYPR_SRC">): string {
   return env.HYPR_SRC || path.join(os.homedir(), ".config", "hypr");
+}
+
+/** `$DOCKER_SOCKET` or the standard Linux path. */
+export function resolveDockerSocket(env: Pick<Env, "DOCKER_SOCKET">): string {
+  return env.DOCKER_SOCKET || "/var/run/docker.sock";
 }
