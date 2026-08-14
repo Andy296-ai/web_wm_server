@@ -124,6 +124,11 @@ export function Files() {
     setWindowParams(win.id, { cwd: currentPath });
   }
 
+  function openGitHere(): void {
+    const win = wmStore.spawn("git");
+    setWindowParams(win.id, { cwd: currentPath });
+  }
+
   async function handleCreateFolder(): Promise<void> {
     if (creating === null) {
       setCreating("");
@@ -261,6 +266,9 @@ export function Files() {
         </button>
         <button className="btn" onClick={openTerminalHere}>
           Терминал здесь
+        </button>
+        <button className="btn" onClick={openGitHere}>
+          Git
         </button>
         <label className="f-hidden-toggle">
           <input

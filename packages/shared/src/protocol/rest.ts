@@ -92,6 +92,64 @@ export interface DockerLogsResponse {
   text: string;
 }
 
+// ---- /api/git (path relative to the FS jail root) ----
+
+export const GitPathQuerySchema = z.object({ path: RelPathSchema.default("") });
+
+export interface GitFileChange {
+  path: string;
+  status: string;
+}
+
+export interface GitStatusResponse {
+  isRepo: boolean;
+  branch: string;
+  staged: GitFileChange[];
+  unstaged: GitFileChange[];
+  untracked: string[];
+}
+
+export const GitDiffQuerySchema = z.object({
+  path: RelPathSchema.default(""),
+  file: z.string().optional(),
+  staged: z
+    .string()
+    .optional()
+    .transform((v) => v === "1"),
+});
+
+export interface GitDiffResponse {
+  diff: string;
+}
+
+export const GitFileActionRequestSchema = z.object({
+  path: RelPathSchema.default(""),
+  file: z.string().min(1),
+});
+
+export const GitCommitRequestSchema = z.object({
+  path: RelPathSchema.default(""),
+  message: z.string().min(1),
+});
+
+export interface GitLogEntry {
+  hash: string;
+  shortHash: string;
+  author: string;
+  date: string;
+  subject: string;
+}
+
+export interface GitLogResponse {
+  entries: GitLogEntry[];
+}
+
+export const GitPushRequestSchema = z.object({ path: RelPathSchema.default("") });
+
+export interface GitPushResponse {
+  output: string;
+}
+
 // ---- /api/transcode (TRANSCODE=1 only) ----
 
 export const TranscodePlaylistQuerySchema = z.object({

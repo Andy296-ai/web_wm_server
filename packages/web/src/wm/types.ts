@@ -7,6 +7,7 @@ export type AppId =
   | "settings"
   | "monitor"
   | "docker"
+  | "git"
   | "editor"
   | "pdf"
   | "media"

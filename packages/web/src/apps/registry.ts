@@ -95,6 +95,15 @@ export const APPS: Record<AppId, AppDef> = {
     keywords: "docker контейнеры образы containers images",
     singleton: true,
   },
+  git: {
+    id: "git",
+    title: "Git",
+    size: [860, 600],
+    keywords: "git коммит commit diff status log push репозиторий",
+    // needs a repo path to be useful, like editor/pdf/media/photo — not a singleton, so
+    // multiple repos can be watched side by side.
+    singleton: false,
+  },
 };
 
 /** Apps that make sense standalone at boot (`exec-once = <id>`) — everything except editor/pdf/

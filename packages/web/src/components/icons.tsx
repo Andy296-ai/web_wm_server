@@ -127,6 +127,17 @@ export function DockerIcon() {
   );
 }
 
+export function GitIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+      <circle cx="4.5" cy="4" r="1.6" />
+      <circle cx="4.5" cy="12" r="1.6" />
+      <circle cx="11.5" cy="8" r="1.6" />
+      <path d="M4.5 5.6V10.4M4.5 5.6c0 2.4 1.8 2.4 5.5 2.4" />
+    </svg>
+  );
+}
+
 const APP_ICONS: Record<AppId, () => React.JSX.Element> = {
   terminal: TermIcon,
   files: FilesIcon,
@@ -136,6 +147,7 @@ const APP_ICONS: Record<AppId, () => React.JSX.Element> = {
   settings: SettingsIcon,
   monitor: MonitorIcon,
   docker: DockerIcon,
+  git: GitIcon,
   editor: EditorIcon,
   pdf: PdfIcon,
   media: MediaIcon,
