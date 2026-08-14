@@ -23,6 +23,9 @@ const EnvSchema = z.object({
     .string()
     .default("true")
     .transform((v) => v !== "false"),
+  /** Root of a Caelestia/Hyprland dotfile tree for `GET /api/theme/caelestia-scheme` (same
+   * variable `pnpm import:hypr` reads). Defaults to ~/.config/hypr. */
+  HYPR_SRC: z.string().optional(),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
@@ -44,4 +47,9 @@ export function resolveConfPath(env: Pick<Env, "WEBSOS_CONF">): string {
 /** `$WEBSOS_ROOT` or `$HOME` — the FS jail root for /api/fs and /api/media. */
 export function resolveFsRoot(env: Pick<Env, "WEBSOS_ROOT">): string {
   return env.WEBSOS_ROOT || os.homedir();
+}
+
+/** `$HYPR_SRC` or `~/.config/hypr` — same default `pnpm import:hypr` uses. */
+export function resolveHyprSrc(env: Pick<Env, "HYPR_SRC">): string {
+  return env.HYPR_SRC || path.join(os.homedir(), ".config", "hypr");
 }

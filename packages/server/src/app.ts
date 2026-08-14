@@ -2,13 +2,14 @@ import rateLimit from "@fastify/rate-limit";
 import websocket from "@fastify/websocket";
 import { SHARED_PACKAGE_NAME } from "@webos-tide/shared";
 import Fastify from "fastify";
-import { loadEnv, resolveConfPath, resolveFsRoot, type Env } from "./env.js";
+import { loadEnv, resolveConfPath, resolveFsRoot, resolveHyprSrc, type Env } from "./env.js";
 import { registerAuth } from "./plugins/auth.js";
 import { registerSecurity } from "./plugins/security.js";
 import { registerAuthRoutes } from "./routes/auth.js";
 import { registerConfigRoutes } from "./routes/config.js";
 import { registerFsRoutes } from "./routes/fs.js";
 import { registerMediaRoutes } from "./routes/media.js";
+import { registerThemeRoutes } from "./routes/theme.js";
 import { registerTranscodeRoutes } from "./routes/transcode.js";
 import { registerWsRoute } from "./routes/ws.js";
 import { createConfigStore } from "./services/configStore.js";
@@ -46,6 +47,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
   registerFsRoutes(app, fsRoot);
   registerMediaRoutes(app, fsRoot);
   registerTranscodeRoutes(app, fsRoot, env.TRANSCODE);
+  registerThemeRoutes(app, resolveHyprSrc(env));
   registerWsRoute(app, ptyManager, fsRoot);
 
   return app;

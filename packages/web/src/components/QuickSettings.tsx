@@ -1,6 +1,7 @@
 import {
   DEFAULT_CONF,
   DEFAULT_WALLPAPERS,
+  parseConf,
   setConfigValue,
   type Wallpaper,
 } from "@webos-tide/shared";
@@ -9,6 +10,19 @@ import { configStore } from "../config/configStore";
 import { useConfig } from "../config/useConfig";
 import { drawWallpaper } from "../lib/wallpaper";
 import { notify } from "./notifications";
+
+/** One representative accent per well-known, independently-published open-source palette —
+ * not copied from Caelestia's bundled (GPLv3) scheme files, see docs/decisions.md. */
+const THEME_PRESETS: Array<[string, string]> = [
+  ["Catppuccin", "#cba6f7"],
+  ["Nord", "#88c0d0"],
+  ["Gruvbox", "#fe8019"],
+  ["Dracula", "#bd93f9"],
+  ["Tokyo Night", "#7aa2f7"],
+  ["Rosé Pine", "#ea9a97"],
+  ["Everforest", "#a7c080"],
+  ["Solarized", "#268bd2"],
+];
 
 function hexToConfColor(hex: string, alpha = "ff"): string {
   return `rgba(${hex.slice(1)}${alpha})`;
@@ -63,6 +77,46 @@ function applyAccent(hex: string): void {
 
 function patch(path: string, value: string): void {
   void configStore.patchValue(path, value);
+}
+
+/**
+ * "Import my Caelestia palette" — hits the live counterpart of `pnpm import:hypr`
+ * (GET /api/theme/caelestia-scheme, same `importCaelestia` core) and applies just the
+ * accent/border colors it found on top of the CURRENT config, rather than writing the whole
+ * generated webos.conf the CLI produces (that would also silently replace binds/geometry the
+ * user already has). Folds every found key into one setConfigValue chain + a single PUT, same
+ * reasoning as `applyAccent`.
+ */
+async function importCaelestiaAccent(): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch("/api/theme/caelestia-scheme", { credentials: "include" });
+  } catch {
+    notify("Тема", "Не удалось связаться с сервером", "err");
+    return;
+  }
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    notify("Тема", body.error ?? `Не удалось получить схему (HTTP ${res.status})`, "err");
+    return;
+  }
+  const result = (await res.json()) as { text: string };
+  const found = parseConf(result.text).flat;
+  const accent = found["misc:accent"];
+  if (!accent) {
+    notify("Тема", "В ~/.config/hypr не найден акцент ($primary в scheme/current.conf)", "err");
+    return;
+  }
+
+  let text = setConfigValue(configStore.getSnapshot().text, "misc:accent", accent);
+  const activeBorder = found["general:col.active_border"];
+  const inactiveBorder = found["general:col.inactive_border"];
+  if (activeBorder) text = setConfigValue(text, "general:col.active_border", activeBorder);
+  if (inactiveBorder) text = setConfigValue(text, "general:col.inactive_border", inactiveBorder);
+
+  const applied = await configStore.applyText(text);
+  if (applied.ok) notify("Тема", "Схема Caelestia импортирована");
+  else notify("Тема", "Не удалось сохранить — проверьте webos.conf", "err");
 }
 
 // Chromium-only, no lib.dom.d.ts typings yet — feature-detected before use.
@@ -272,6 +326,23 @@ export function QuickSettings({ onOpenConf }: QuickSettingsProps): ReactNode {
 
       <div className="q-sec">Акцент</div>
       <AccentPicker accent={config.misc.accent} />
+      <div className="q-sw">
+        {THEME_PRESETS.map(([name, hex]) => (
+          <button
+            key={hex}
+            style={{ background: hex }}
+            title={name}
+            onClick={() => applyAccent(hex)}
+          />
+        ))}
+      </div>
+      <button
+        className="btn"
+        style={{ marginTop: 8, marginBottom: 4, width: "100%" }}
+        onClick={() => void importCaelestiaAccent()}
+      >
+        Импортировать схему Caelestia
+      </button>
 
       <div className="q-sec">Обои</div>
       <div className="q-wp">
