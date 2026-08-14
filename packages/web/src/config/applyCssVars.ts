@@ -29,4 +29,5 @@ export function applyCssVars(
   style.setProperty("--winbg", config.decoration.windowBg);
 
   target.classList.toggle("noblur", !config.decoration.blurEnabled);
+  target.setAttribute("data-theme", config.general.theme);
 }

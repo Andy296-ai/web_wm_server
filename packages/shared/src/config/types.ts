@@ -39,6 +39,12 @@ export type Layout = "dwindle" | "master";
  */
 export type ModKey = "super" | "ctrl+alt" | "leader";
 
+/** Base chrome palette (bar/panels/text/borders) — applied as a `data-theme` attribute on
+ * `<html>`, read by App.css's `:root[data-theme="light"]` block. Independent of `misc.accent`/
+ * `decoration.windowBg` (already separately user-configurable) — this only swaps the fixed
+ * surrounding-UI tokens. */
+export type Theme = "dark" | "light";
+
 export interface GeneralConfig {
   layout: Layout;
   gapsIn: number;
@@ -49,6 +55,7 @@ export interface GeneralConfig {
   activeBorder: string;
   inactiveBorder: string;
   modKey: ModKey;
+  theme: Theme;
 }
 
 export interface DecorationConfig {

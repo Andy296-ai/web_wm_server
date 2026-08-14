@@ -5,6 +5,7 @@ import {
   WALLPAPER_FITS,
   type ModKey,
   type ParsedConf,
+  type Theme,
   type Wallpaper,
   type WallpaperFit,
   type WebosConfig,
@@ -15,6 +16,11 @@ const MOD_KEYS: readonly ModKey[] = ["super", "ctrl+alt", "leader"];
 function modKey(raw: string | undefined, fallback: ModKey): ModKey {
   const lower = raw?.trim().toLowerCase();
   return (MOD_KEYS as readonly string[]).includes(lower ?? "") ? (lower as ModKey) : fallback;
+}
+
+function theme(raw: string | undefined, fallback: Theme): Theme {
+  const lower = raw?.trim().toLowerCase();
+  return lower === "light" ? "light" : lower === "dark" ? "dark" : fallback;
 }
 
 function wallpaperFit(raw: string | undefined, fallback: WallpaperFit): WallpaperFit {
@@ -71,6 +77,7 @@ export function resolveConfig(parsed: ParsedConf): WebosConfig {
       activeBorder,
       inactiveBorder,
       modKey: modKey(get("general:mod_key"), d.general.modKey),
+      theme: theme(get("general:theme"), d.general.theme),
     },
     decoration: {
       windowBg: parseColor(get("decoration:window_bg")) ?? d.decoration.windowBg,

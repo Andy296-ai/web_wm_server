@@ -115,4 +115,24 @@ describe("resolveConfig", () => {
     const config = resolveConfig(parseConf(`misc {\n    slideshow_interval = 0\n}\n`));
     expect(config.misc.slideshowIntervalSec).toBe(3);
   });
+
+  it("defaults general.theme to dark", () => {
+    const config = resolveConfig(parseConf(""));
+    expect(config.general.theme).toBe("dark");
+  });
+
+  it("resolves an explicit light theme", () => {
+    const config = resolveConfig(parseConf(`general {\n    theme = light\n}\n`));
+    expect(config.general.theme).toBe("light");
+  });
+
+  it("is case-insensitive when resolving theme", () => {
+    const config = resolveConfig(parseConf(`general {\n    theme = LIGHT\n}\n`));
+    expect(config.general.theme).toBe("light");
+  });
+
+  it("falls back to dark for an invalid theme value instead of throwing", () => {
+    const config = resolveConfig(parseConf(`general {\n    theme = solarized\n}\n`));
+    expect(config.general.theme).toBe("dark");
+  });
 });

@@ -255,6 +255,22 @@ export function QuickSettings({ onOpenConf }: QuickSettingsProps): ReactNode {
 
   return (
     <div id="qs">
+      <div className="q-sec">Тема</div>
+      <div className="q-pills">
+        {(["dark", "light"] as const).map((v) => (
+          <button
+            key={v}
+            className={"q-p" + (config.general.theme === v ? " act" : "")}
+            onClick={() => {
+              patch("general:theme", v);
+              notify("Тема", v === "light" ? "Светлая" : "Тёмная");
+            }}
+          >
+            {v === "light" ? "Светлая" : "Тёмная"}
+          </button>
+        ))}
+      </div>
+
       <div className="q-sec">Раскладка</div>
       <div className="q-pills">
         {(["dwindle", "master"] as const).map((v) => (

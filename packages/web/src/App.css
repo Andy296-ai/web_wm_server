@@ -6,7 +6,7 @@
   --bg: #0a1014;
   --panel: #0e171cee;
   --panel2: #131f26;
-  --line: #ffffff12;
+  --line: color-mix(in srgb, var(--ink) 7%, transparent);
   --ink: #dce8e6;
   --dim: #7e958f;
   --faint: #4a5c58;
@@ -29,6 +29,19 @@
   --mono: "JetBrains Mono", ui-monospace, monospace;
   --disp: "Unbounded", sans-serif;
   --body: "Space Grotesk", sans-serif;
+  --vign: rgba(0, 0, 0, 0.42);
+}
+/* general.theme = light — swaps the fixed chrome tokens (bg/panel/ink/dim/faint/vign).
+   Deliberately leaves --acc/--grad/--colin/--winbg untouched: those are already independently
+   user-configurable via misc.accent/decoration.window_bg (see Theme in config/types.ts). */
+:root[data-theme="light"] {
+  --bg: #eef3f1;
+  --panel: #ffffffee;
+  --panel2: #f5f8f7;
+  --ink: #12201d;
+  --dim: #55665f;
+  --faint: #8a9a94;
+  --vign: rgba(20, 30, 28, 0.1);
 }
 * {
   margin: 0;
@@ -83,7 +96,7 @@ kbd {
   border: 1px solid var(--line);
   border-bottom-width: 2px;
   border-radius: 5px;
-  background: #ffffff08;
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
   color: var(--dim);
 }
 
@@ -111,7 +124,7 @@ kbd {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 10%, transparent 55%, rgba(0, 0, 0, 0.42));
+  background: radial-gradient(120% 90% at 50% 10%, transparent 55%, var(--vign));
 }
 
 /* ============ БАР ============ */
@@ -168,7 +181,7 @@ kbd {
   transition: 0.16s var(--ease);
 }
 .pill:hover {
-  background: #ffffff0d;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
   color: var(--ink);
   transform: translateY(-1px);
 }
@@ -222,7 +235,7 @@ kbd {
   transition: 0.15s;
 }
 .chip:hover {
-  background: #ffffff0d;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
   color: var(--ink);
 }
 .chip .d {
@@ -312,7 +325,7 @@ html:not(.noblur) .wbody {
   align-items: center;
   gap: 10px;
   padding: 0 10px;
-  background: #ffffff06;
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
   border-bottom: 1px solid var(--line);
   cursor: default;
   touch-action: none;
@@ -484,7 +497,7 @@ html:not(.noblur) .wbody {
   color: var(--dim);
 }
 .f-row:not(.hd):not(.dim):hover {
-  background: #ffffff08;
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
 }
 .f-row.sel {
   background: var(--accA);
@@ -564,7 +577,7 @@ html:not(.noblur) .wbody {
   font-weight: 600;
   color: var(--ink);
   transition: 0.15s;
-  background: #ffffff06;
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
 }
 .btn:hover {
   border-color: var(--acc);
@@ -668,7 +681,7 @@ html:not(.noblur) .wbody {
   align-items: center;
   padding: 6px 10px;
   border-radius: 8px;
-  background: #ffffff05;
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
   font-size: 12px;
   color: var(--dim);
 }
@@ -707,7 +720,7 @@ html:not(.noblur) .wbody {
   color: var(--ink);
 }
 .e-tab.act {
-  background: #ffffff0a;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
   color: var(--ink);
 }
 .e-tab-close {
@@ -720,7 +733,7 @@ html:not(.noblur) .wbody {
 }
 .e-tab-close:hover {
   color: var(--coral);
-  background: #ffffff10;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 .e-body {
   flex: 1;
@@ -1038,7 +1051,7 @@ video.mediap-el {
   appearance: none;
   height: 4px;
   border-radius: 2px;
-  background: #ffffff18;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
   outline: 0;
 }
 .q-row input[type="range"]::-webkit-slider-thumb {
@@ -1107,7 +1120,7 @@ video.mediap-el {
   padding: 6px 10px;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: #ffffff06;
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
   color: var(--ink);
   font-family: var(--mono);
   font-size: 12px;
@@ -1192,7 +1205,7 @@ video.mediap-el {
   color: var(--dim);
 }
 .c-hd button:hover {
-  background: #ffffff10;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
   color: var(--ink);
 }
 .c-gr {
@@ -1366,7 +1379,7 @@ video.mediap-el {
   max-width: 88vw;
   height: 3px;
   border-radius: 2px;
-  background: #ffffff10;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
   overflow: hidden;
 }
 .b-bar i {

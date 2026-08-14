@@ -20,6 +20,7 @@ general {
     # super | ctrl+alt | leader — physical Super обычно перехватывается ОС вне fullscreen,
     # поэтому по умолчанию Ctrl+Alt дублирует SUPER, пока не выдан navigator.keyboard.lock()
     mod_key = ctrl+alt
+    theme = dark                # dark | light — базовая палитра бара/панелей/текста
 }
 
 decoration {
@@ -111,6 +112,7 @@ export const DEFAULT_WEBOS_CONFIG: WebosConfig = {
     activeBorder: "linear-gradient(45deg, rgba(67, 217, 173, 1.000), rgba(100, 182, 255, 0.800))",
     inactiveBorder: "rgba(60, 76, 84, 0.400)",
     modKey: "ctrl+alt",
+    theme: "dark",
   },
   decoration: {
     windowBg: "rgba(15, 23, 29, 0.851)",
