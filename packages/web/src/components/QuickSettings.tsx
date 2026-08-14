@@ -1,11 +1,14 @@
 import {
+  applyThemeFile,
   DEFAULT_CONF,
   DEFAULT_WALLPAPERS,
+  exportThemeFile,
   parseConf,
+  parseThemeFile,
   setConfigValue,
   type Wallpaper,
 } from "@webos-tide/shared";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { configStore } from "../config/configStore";
 import { useConfig } from "../config/useConfig";
 import { drawWallpaper } from "../lib/wallpaper";
@@ -117,6 +120,41 @@ async function importCaelestiaAccent(): Promise<void> {
   const applied = await configStore.applyText(text);
   if (applied.ok) notify("Тема", "Схема Caelestia импортирована");
   else notify("Тема", "Не удалось сохранить — проверьте webos.conf", "err");
+}
+
+/** Saves the current look (colors, chrome theme, decoration/blur, rounding — see
+ * THEME_FILE_KEYS) as a standalone `.json` the user can back up or hand to another webOS Tide
+ * install. Client-side only — no server round trip needed, the data is already in configStore. */
+function exportThemeToFile(): void {
+  const theme = exportThemeFile(configStore.getSnapshot().text);
+  const blob = new Blob([JSON.stringify(theme, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "webos-theme.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  notify("Тема", "Файл темы сохранён");
+}
+
+/** Applies a `.json` produced by `exportThemeToFile` (from this or another install) on top of
+ * the current config — same one-chain/one-PUT reasoning as `applyAccent`. */
+async function importThemeFromFile(file: File): Promise<void> {
+  const theme = parseThemeFile(await file.text());
+  if (!theme) {
+    notify("Тема", "Это не файл темы webOS Tide", "err");
+    return;
+  }
+  const applied = await configStore.applyText(
+    applyThemeFile(configStore.getSnapshot().text, theme),
+  );
+  if (applied.ok) {
+    notify("Тема", theme.name ? `Тема «${theme.name}» импортирована` : "Тема импортирована");
+  } else {
+    notify("Тема", "Не удалось сохранить — проверьте webos.conf", "err");
+  }
 }
 
 // Chromium-only, no lib.dom.d.ts typings yet — feature-detected before use.
@@ -252,6 +290,13 @@ export interface QuickSettingsProps {
 
 export function QuickSettings({ onOpenConf }: QuickSettingsProps): ReactNode {
   const config = useConfig();
+  const themeFileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handleThemeFileChange(e: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (file) await importThemeFromFile(file);
+  }
 
   return (
     <div id="qs">
@@ -448,6 +493,23 @@ export function QuickSettings({ onOpenConf }: QuickSettingsProps): ReactNode {
           />
         </>
       )}
+
+      <div className="q-sec">Тема — файл</div>
+      <div className="q-foot">
+        <button className="btn" onClick={exportThemeToFile}>
+          Экспорт
+        </button>
+        <button className="btn" onClick={() => themeFileInputRef.current?.click()}>
+          Импорт
+        </button>
+        <input
+          ref={themeFileInputRef}
+          type="file"
+          accept=".json,application/json"
+          style={{ display: "none" }}
+          onChange={(e) => void handleThemeFileChange(e)}
+        />
+      </div>
 
       <div className="q-foot">
         <button
