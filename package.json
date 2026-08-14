@@ -13,7 +13,8 @@
     "test": "vitest run",
     "typecheck": "pnpm -r run typecheck",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "import:hypr": "tsx packages/shared/src/cli/import-hypr.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -24,6 +25,7 @@
     "eslint-plugin-react-refresh": "^0.5.4",
     "jsdom": "^27.4.0",
     "prettier": "^3.9.6",
+    "tsx": "^4.23.12",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.67.0",
     "vitest": "^4.1.10"

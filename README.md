@@ -81,6 +81,14 @@ pnpm lint
 (`cage`/`labwc` + `chromium --kiosk`, автозапуск через systemd, выход из kiosk-режима, кратко
 про Windows Edge Assigned Access).
 
+## Импорт из Caelestia/Hyprland
+
+`pnpm import:hypr` переносит биндит/геометрию/акцент из существующего дерева `~/.config/hypr`
+(Caelestia-style, с `source =`, `$var`-переменными и т.д.) в `webos.conf` — best-effort, не
+1:1: что не имеет аналога в webOS Tide, пропускается с объяснением в stderr, не переписывается
+молча. `pnpm import:hypr --help` — все флаги; не перезаписывает существующий `webos.conf` без
+`--force`. Детали маппинга — `docs/decisions.md`.
+
 ## Безопасность
 
 - Файловый джейл: `path.resolve` + проверка префикса + `realpath`-проверка на symlink-выход
