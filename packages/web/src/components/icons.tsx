@@ -96,12 +96,22 @@ export function PhotoIcon() {
   );
 }
 
+export function SettingsIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+      <circle cx="8" cy="8" r="2.1" />
+      <path d="M8 1.6v1.7M8 12.7v1.7M14.4 8h-1.7M3.3 8H1.6M12.5 3.5l-1.2 1.2M4.7 11.3l-1.2 1.2M12.5 12.5l-1.2-1.2M4.7 4.7 3.5 3.5" />
+    </svg>
+  );
+}
+
 const APP_ICONS: Record<AppId, () => React.JSX.Element> = {
   terminal: TermIcon,
   files: FilesIcon,
   conf: ConfIcon,
   notes: NotesIcon,
   about: InfoIcon,
+  settings: SettingsIcon,
   editor: EditorIcon,
   pdf: PdfIcon,
   media: MediaIcon,

@@ -8,6 +8,7 @@ import { MediaPlayer } from "./MediaPlayer";
 import { Notes } from "./Notes";
 import { PdfViewer } from "./PdfViewer";
 import { PhotoViewer } from "./PhotoViewer";
+import { Settings } from "./Settings";
 
 export function AppContent({ appId, windowId }: { appId: AppId; windowId: string }) {
   switch (appId) {
@@ -29,5 +30,7 @@ export function AppContent({ appId, windowId }: { appId: AppId; windowId: string
       return <Notes />;
     case "about":
       return <About />;
+    case "settings":
+      return <Settings />;
   }
 }

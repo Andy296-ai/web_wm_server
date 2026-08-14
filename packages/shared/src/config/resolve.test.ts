@@ -135,4 +135,29 @@ describe("resolveConfig", () => {
     const config = resolveConfig(parseConf(`general {\n    theme = solarized\n}\n`));
     expect(config.general.theme).toBe("dark");
   });
+
+  it("defaults apps.* extension lists to the built-in categories", () => {
+    const config = resolveConfig(parseConf(""));
+    expect(config.apps.pdfExt).toEqual(["pdf"]);
+    expect(config.apps.imageExt).toContain("png");
+  });
+
+  it("resolves a custom, comma-separated extension list, trimmed and lowercased", () => {
+    const config = resolveConfig(parseConf(`apps {\n    audio_ext = MP3, Flac ,opus\n}\n`));
+    expect(config.apps.audioExt).toEqual(["mp3", "flac", "opus"]);
+  });
+
+  it("falls back to the default list for an empty apps.* value instead of opening nothing", () => {
+    const config = resolveConfig(parseConf(`apps {\n    image_ext = \n}\n`));
+    expect(config.apps.imageExt).toEqual([
+      "png",
+      "jpg",
+      "jpeg",
+      "gif",
+      "webp",
+      "svg",
+      "bmp",
+      "avif",
+    ]);
+  });
 });

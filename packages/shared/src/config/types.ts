@@ -104,11 +104,24 @@ export interface MiscConfig {
   hostname: string;
 }
 
+/** Which file extension opens which of Files.tsx's fixed set of viewer/player apps — the "default
+ * applications" a desktop settings panel usually exposes. There's exactly one app per category
+ * (no PDF-viewer choice, no video-player choice), so this only lets the user reclassify which
+ * extensions belong to which category (e.g. treat `.log` as an image? no — but add an unusual
+ * audio extension), not pick between competing apps. Comma-separated in the conf file. */
+export interface AppsConfig {
+  pdfExt: readonly string[];
+  audioExt: readonly string[];
+  videoExt: readonly string[];
+  imageExt: readonly string[];
+}
+
 export interface WebosConfig {
   general: GeneralConfig;
   decoration: DecorationConfig;
   animations: AnimationsConfig;
   misc: MiscConfig;
+  apps: AppsConfig;
   binds: Bind[];
   execs: string[];
 }

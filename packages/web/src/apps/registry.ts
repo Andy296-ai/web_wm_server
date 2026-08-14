@@ -74,4 +74,24 @@ export const APPS: Record<AppId, AppDef> = {
     keywords: "о системе помощь справка keybindings",
     singleton: true,
   },
+  settings: {
+    id: "settings",
+    title: "Настройки",
+    size: [820, 560],
+    keywords: "настройки settings параметры конфигурация",
+    singleton: true,
+  },
 };
+
+/** Apps that make sense standalone at boot (`exec-once = <id>`) — everything except editor/pdf/
+ * media/photo, which need a specific file argument Files.tsx's `openApp` supplies and `exec-once`
+ * can't. Shared by App.tsx's boot sequence and the Settings app's autostart tab, so both agree on
+ * exactly the same set (see docs/decisions.md). */
+export const BOOT_LAUNCHABLE_APP_IDS: readonly AppId[] = [
+  "terminal",
+  "files",
+  "conf",
+  "notes",
+  "about",
+  "settings",
+];

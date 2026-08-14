@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { FsEntry } from "@webos-tide/shared";
 import { notify } from "../components/notifications";
 import { configStore } from "../config/configStore";
+import { useConfig } from "../config/useConfig";
 import {
   FsApiError,
   deletePath,
@@ -17,30 +18,34 @@ import { editorStore } from "./editorStore";
 import { ConfIcon, FilesIcon, MediaIcon, PdfIcon, PhotoIcon } from "../components/icons";
 import { setWindowParams } from "./windowParams";
 
-const PDF_EXT = new Set(["pdf"]);
-const AUDIO_EXT = new Set(["mp3", "flac", "wav", "ogg", "oga", "m4a", "aac", "opus"]);
-const VIDEO_EXT = new Set(["mp4", "webm", "mkv", "mov", "avi"]);
-const IMAGE_EXT = new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"]);
+/** `config.apps.*` (see AppsConfig), as Sets — built once per config change, not once per file
+ * row, by the `useMemo` in `Files()`. */
+interface ExtSets {
+  pdf: Set<string>;
+  audio: Set<string>;
+  video: Set<string>;
+  image: Set<string>;
+}
 
 function extOf(name: string): string {
   const i = name.lastIndexOf(".");
   return i === -1 ? "" : name.slice(i + 1).toLowerCase();
 }
 
-function appForFile(name: string): AppId {
-  const ext = extOf(name);
-  if (PDF_EXT.has(ext)) return "pdf";
-  if (AUDIO_EXT.has(ext) || VIDEO_EXT.has(ext)) return "media";
-  if (IMAGE_EXT.has(ext)) return "photo";
+function appForFile(name: string, ext: ExtSets): AppId {
+  const e = extOf(name);
+  if (ext.pdf.has(e)) return "pdf";
+  if (ext.audio.has(e) || ext.video.has(e)) return "media";
+  if (ext.image.has(e)) return "photo";
   return "editor"; // best-effort: server rejects binary content with a clear per-tab error
 }
 
-function rowIcon(entry: FsEntry) {
+function rowIcon(entry: FsEntry, ext: ExtSets) {
   if (entry.isDir) return <FilesIcon />;
-  const ext = extOf(entry.name);
-  if (PDF_EXT.has(ext)) return <PdfIcon />;
-  if (AUDIO_EXT.has(ext) || VIDEO_EXT.has(ext)) return <MediaIcon />;
-  if (IMAGE_EXT.has(ext)) return <PhotoIcon />;
+  const e = extOf(entry.name);
+  if (ext.pdf.has(e)) return <PdfIcon />;
+  if (ext.audio.has(e) || ext.video.has(e)) return <MediaIcon />;
+  if (ext.image.has(e)) return <PhotoIcon />;
   return <ConfIcon />;
 }
 
@@ -56,6 +61,16 @@ function joinPath(dir: string, name: string): string {
 }
 
 export function Files() {
+  const config = useConfig();
+  const extSets = useMemo<ExtSets>(
+    () => ({
+      pdf: new Set(config.apps.pdfExt),
+      audio: new Set(config.apps.audioExt),
+      video: new Set(config.apps.videoExt),
+      image: new Set(config.apps.imageExt),
+    }),
+    [config.apps],
+  );
   const [currentPath, setCurrentPath] = useState("");
   const [entries, setEntries] = useState<FsEntry[]>([]);
   const [showHidden, setShowHidden] = useState(false);
@@ -94,7 +109,7 @@ export function Files() {
       navigate(entry.path);
       return;
     }
-    const appId = appForFile(entry.name);
+    const appId = appForFile(entry.name, extSets);
     if (appId === "editor") {
       void editorStore.openFile(entry.path);
       wmStore.openApp("editor");
@@ -224,7 +239,7 @@ export function Files() {
         </button>
         <button
           className="btn"
-          disabled={!selected || !IMAGE_EXT.has(extOf(selected))}
+          disabled={!selected || !extSets.image.has(extOf(selected))}
           onClick={() => void handleSetWallpaper()}
         >
           Обои
@@ -301,7 +316,7 @@ export function Files() {
           visibleEntries.map((entry) =>
             renaming?.path === entry.path ? (
               <div key={entry.path} className="f-row">
-                <span>{rowIcon(entry)}</span>
+                <span>{rowIcon(entry, extSets)}</span>
                 <input
                   autoFocus
                   className="f-inline-input"
@@ -322,7 +337,7 @@ export function Files() {
                 onClick={() => setSelected(entry.path)}
                 onDoubleClick={() => openEntry(entry)}
               >
-                <span>{rowIcon(entry)}</span>
+                <span>{rowIcon(entry, extSets)}</span>
                 <span>{entry.name}</span>
                 <span className="sz">{formatSize(entry.size, entry.isDir)}</span>
                 <span className="kd">{new Date(entry.mtimeMs).toLocaleDateString("ru-RU")}</span>

@@ -51,6 +51,13 @@ misc {
     hostname = webos
 }
 
+apps {
+    pdf_ext = pdf
+    audio_ext = mp3,flac,wav,ogg,oga,m4a,aac,opus
+    video_ext = mp4,webm,mkv,mov,avi
+    image_ext = png,jpg,jpeg,gif,webp,svg,bmp,avif
+}
+
 # Автозапуск при входе
 exec-once = terminal
 
@@ -137,6 +144,12 @@ export const DEFAULT_WEBOS_CONFIG: WebosConfig = {
     accent: "rgba(67, 217, 173, 1.000)",
     accentRgb: [67, 217, 173],
     hostname: "webos",
+  },
+  apps: {
+    pdfExt: ["pdf"],
+    audioExt: ["mp3", "flac", "wav", "ogg", "oga", "m4a", "aac", "opus"],
+    videoExt: ["mp4", "webm", "mkv", "mov", "avi"],
+    imageExt: ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"],
   },
   binds: [],
   execs: ["terminal"],

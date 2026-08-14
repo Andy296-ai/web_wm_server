@@ -30,6 +30,19 @@ function wallpaperFit(raw: string | undefined, fallback: WallpaperFit): Wallpape
     : fallback;
 }
 
+/** Comma-separated extension list, e.g. `mp3,flac, wav` -> ["mp3", "flac", "wav"] — trimmed,
+ * lowercased, empty entries dropped. Falls back to the default list when the key is unset or
+ * resolves to nothing usable (not to an empty array, which would mean "no extension opens this
+ * app at all"). */
+function extList(raw: string | undefined, fallback: readonly string[]): readonly string[] {
+  if (raw === undefined) return fallback;
+  const list = raw
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  return list.length > 0 ? list : fallback;
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
@@ -110,6 +123,12 @@ export function resolveConfig(parsed: ParsedConf): WebosConfig {
       accent,
       accentRgb,
       hostname: get("misc:hostname") ?? d.misc.hostname,
+    },
+    apps: {
+      pdfExt: extList(get("apps:pdf_ext"), d.apps.pdfExt),
+      audioExt: extList(get("apps:audio_ext"), d.apps.audioExt),
+      videoExt: extList(get("apps:video_ext"), d.apps.videoExt),
+      imageExt: extList(get("apps:image_ext"), d.apps.imageExt),
     },
     binds: parsed.binds,
     execs: parsed.execs,

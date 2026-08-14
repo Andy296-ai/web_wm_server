@@ -9,6 +9,7 @@ import {
 } from "react";
 import "./App.css";
 import { AppContent } from "./apps/AppContent";
+import { BOOT_LAUNCHABLE_APP_IDS } from "./apps/registry";
 import { Bar } from "./components/Bar";
 import { BootScreen } from "./components/BootScreen";
 import { Calendar } from "./components/Calendar";
@@ -29,8 +30,6 @@ import type { AppId } from "./wm/types";
 import { useWmState } from "./wm/useWm";
 
 type Phase = "loading" | "login" | "booting" | "desktop" | "poweroff";
-
-const APP_IDS: readonly AppId[] = ["terminal", "files", "conf", "notes", "about"];
 
 function WorkspaceLayers() {
   const wm = useWmState();
@@ -145,7 +144,9 @@ export function App() {
     if (phase !== "desktop" || execRanRef.current) return;
     execRanRef.current = true;
     const execs = configStore.getSnapshot().config.execs;
-    const toRun = execs.filter((id): id is AppId => (APP_IDS as readonly string[]).includes(id));
+    const toRun = execs.filter((id): id is AppId =>
+      (BOOT_LAUNCHABLE_APP_IDS as readonly string[]).includes(id),
+    );
     if (toRun.length) toRun.forEach((id) => wmStore.openApp(id));
     else wmStore.openApp("terminal");
     setTimeout(
@@ -253,6 +254,10 @@ export function App() {
           onOpenConf={() => {
             setQsOpen(false);
             wmStore.openApp("conf");
+          }}
+          onOpenSettings={() => {
+            setQsOpen(false);
+            wmStore.openApp("settings");
           }}
         />
       )}
