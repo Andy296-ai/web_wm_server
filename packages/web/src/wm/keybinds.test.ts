@@ -39,6 +39,84 @@ describe("modsFromEvent", () => {
       { s: true, c: false, a: true, h: false },
     );
   });
+
+  describe("modKey: ctrl+alt (default) — Ctrl+Alt substitutes for Super outside a captured window", () => {
+    it("reads Ctrl+Alt as logical SUPER when nothing is fullscreen", () => {
+      expect(document.fullscreenElement).toBeFalsy();
+      const mods = modsFromEvent(
+        { metaKey: false, ctrlKey: true, altKey: true, shiftKey: false },
+        "ctrl+alt",
+      );
+      expect(mods).toEqual({ s: true, c: false, a: false, h: false });
+    });
+
+    it("carries Shift through the substitution", () => {
+      const mods = modsFromEvent(
+        { metaKey: false, ctrlKey: true, altKey: true, shiftKey: true },
+        "ctrl+alt",
+      );
+      expect(mods).toEqual({ s: true, c: false, a: false, h: true });
+    });
+
+    it("does not substitute Ctrl alone or Alt alone — only the Ctrl+Alt chord", () => {
+      expect(
+        modsFromEvent(
+          { metaKey: false, ctrlKey: true, altKey: false, shiftKey: false },
+          "ctrl+alt",
+        ),
+      ).toEqual({ s: false, c: true, a: false, h: false });
+      expect(
+        modsFromEvent(
+          { metaKey: false, ctrlKey: false, altKey: true, shiftKey: false },
+          "ctrl+alt",
+        ),
+      ).toEqual({ s: false, c: false, a: true, h: false });
+    });
+
+    it("honors the real Super key once a window is actually fullscreen (Keyboard Lock granted)", () => {
+      const el = document.createElement("div");
+      Object.defineProperty(document, "fullscreenElement", { value: el, configurable: true });
+      try {
+        // Ctrl+Alt is no longer substituted — Super genuinely reaches the page now.
+        const ctrlAlt = modsFromEvent(
+          { metaKey: false, ctrlKey: true, altKey: true, shiftKey: false },
+          "ctrl+alt",
+        );
+        expect(ctrlAlt).toEqual({ s: false, c: true, a: true, h: false });
+
+        const superKey = modsFromEvent(
+          { metaKey: true, ctrlKey: false, altKey: false, shiftKey: false },
+          "ctrl+alt",
+        );
+        expect(superKey).toEqual({ s: true, c: false, a: false, h: false });
+      } finally {
+        Object.defineProperty(document, "fullscreenElement", {
+          value: undefined,
+          configurable: true,
+        });
+      }
+    });
+  });
+
+  describe("modKey: super — the substitution is disabled outright", () => {
+    it("never reads Ctrl+Alt as Super, even outside fullscreen", () => {
+      const mods = modsFromEvent(
+        { metaKey: false, ctrlKey: true, altKey: true, shiftKey: false },
+        "super",
+      );
+      expect(mods).toEqual({ s: false, c: true, a: true, h: false });
+    });
+  });
+
+  describe("modKey: leader — also leaves direct chords untouched (its prefix sequence lives elsewhere)", () => {
+    it("never reads Ctrl+Alt as Super", () => {
+      const mods = modsFromEvent(
+        { metaKey: false, ctrlKey: true, altKey: true, shiftKey: false },
+        "leader",
+      );
+      expect(mods).toEqual({ s: false, c: true, a: true, h: false });
+    });
+  });
 });
 
 describe("matchBind", () => {

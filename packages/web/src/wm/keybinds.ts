@@ -1,4 +1,4 @@
-import type { Bind } from "@webos-tide/shared";
+import type { Bind, ModKey } from "@webos-tide/shared";
 
 export interface ModState {
   s: boolean;
@@ -31,12 +31,24 @@ export function normKey(e: KeyEventLike): string {
   return k.toUpperCase();
 }
 
-export function modsFromEvent(e: {
-  metaKey: boolean;
-  ctrlKey: boolean;
-  altKey: boolean;
-  shiftKey: boolean;
-}): ModState {
+/**
+ * Real Super rarely reaches the page outside a captured window: the OS (or the browser itself,
+ * pre-fullscreen) reserves it as a system shortcut, so `SUPER`-bound actions would otherwise go
+ * dead in an ordinary browser tab (see docs/decisions.md). Under `modKey: "ctrl+alt"` (the
+ * default), physical Ctrl+Alt is read as logical SUPER whenever `document.fullscreenElement` is
+ * unset — and reverts to honoring the real Super key the moment Keyboard Lock is actually
+ * granted (fullscreen), since at that point Super genuinely does reach the page and the
+ * substitution would only get in the way. `modKey: "super"` disables the substitution outright;
+ * `modKey: "leader"` also leaves this function alone — its Ctrl+Space prefix sequence is a
+ * different interaction shape entirely, handled in keybindEngine.ts, not a per-event mod remap.
+ */
+export function modsFromEvent(
+  e: { metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean },
+  modKey: ModKey = "super",
+): ModState {
+  if (modKey === "ctrl+alt" && !document.fullscreenElement && e.ctrlKey && e.altKey) {
+    return { s: true, c: false, a: false, h: e.shiftKey };
+  }
   return { s: e.metaKey, c: e.ctrlKey, a: e.altKey, h: e.shiftKey };
 }
 

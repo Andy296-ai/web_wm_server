@@ -17,6 +17,9 @@ general {
     rounding = 10
     col.active_border = $accent $accent2 45deg
     col.inactive_border = rgba(3c4c5466)
+    # super | ctrl+alt | leader — physical Super обычно перехватывается ОС вне fullscreen,
+    # поэтому по умолчанию Ctrl+Alt дублирует SUPER, пока не выдан navigator.keyboard.lock()
+    mod_key = ctrl+alt
 }
 
 decoration {
@@ -100,6 +103,7 @@ export const DEFAULT_WEBOS_CONFIG: WebosConfig = {
     rounding: 10,
     activeBorder: "linear-gradient(45deg, rgba(67, 217, 173, 1.000), rgba(100, 182, 255, 0.800))",
     inactiveBorder: "rgba(60, 76, 84, 0.400)",
+    modKey: "ctrl+alt",
   },
   decoration: {
     windowBg: "rgba(15, 23, 29, 0.851)",

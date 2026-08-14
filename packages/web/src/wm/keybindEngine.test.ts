@@ -114,6 +114,89 @@ describe("installKeybindEngine", () => {
     expect(callbacks.closeAllOverlays).not.toHaveBeenCalled();
   });
 
+  it("Ctrl+Alt+Q outside fullscreen triggers SUPER+Q's action, same as real Super (modKey: ctrl+alt default)", () => {
+    expect(document.fullscreenElement).toBeFalsy();
+    const before = Object.keys(wmStore.getSnapshot().windows).length;
+    press({ key: "q", code: "KeyQ", ctrlKey: true, altKey: true });
+    expect(Object.keys(wmStore.getSnapshot().windows).length).toBe(before + 1);
+  });
+
+  it("once fullscreen (Keyboard Lock granted), real Super works and Ctrl+Alt no longer substitutes", () => {
+    const el = document.createElement("div");
+    Object.defineProperty(document, "fullscreenElement", { value: el, configurable: true });
+    try {
+      const before = Object.keys(wmStore.getSnapshot().windows).length;
+      press({ key: "q", code: "KeyQ", ctrlKey: true, altKey: true });
+      expect(Object.keys(wmStore.getSnapshot().windows).length).toBe(before);
+
+      press({ key: "q", code: "KeyQ", metaKey: true });
+      expect(Object.keys(wmStore.getSnapshot().windows).length).toBe(before + 1);
+    } finally {
+      Object.defineProperty(document, "fullscreenElement", {
+        value: undefined,
+        configurable: true,
+      });
+    }
+  });
+
+  describe("modKey: leader", () => {
+    async function loadLeaderConfig(): Promise<void> {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) }),
+      );
+      const result = await configStore.applyText(`
+general {
+    mod_key = leader
+}
+bind = SUPER, Q, exec, terminal
+`);
+      expect(result.ok).toBe(true);
+    }
+
+    it("Ctrl+Space arms the prefix; the next key acts as if SUPER were held", async () => {
+      await loadLeaderConfig();
+      const before = Object.keys(wmStore.getSnapshot().windows).length;
+
+      press({ key: " ", code: "Space", ctrlKey: true });
+      press({ key: "q", code: "KeyQ" });
+
+      expect(Object.keys(wmStore.getSnapshot().windows).length).toBe(before + 1);
+    });
+
+    it("Escape cancels an armed prefix instead of running anything", async () => {
+      await loadLeaderConfig();
+      const before = Object.keys(wmStore.getSnapshot().windows).length;
+
+      press({ key: " ", code: "Space", ctrlKey: true });
+      press({ key: "Escape", code: "Escape" });
+      press({ key: "q", code: "KeyQ" }); // plain Q, unarmed by now — must NOT spawn either
+
+      expect(Object.keys(wmStore.getSnapshot().windows).length).toBe(before);
+    });
+
+    it("an armed prefix expires on its own after the timeout", async () => {
+      vi.useFakeTimers();
+      await loadLeaderConfig();
+      const before = Object.keys(wmStore.getSnapshot().windows).length;
+
+      press({ key: " ", code: "Space", ctrlKey: true });
+      vi.advanceTimersByTime(5000);
+      press({ key: "q", code: "KeyQ" });
+
+      expect(Object.keys(wmStore.getSnapshot().windows).length).toBe(before);
+    });
+
+    it("direct Super still works normally — leader only adds the prefix sequence", async () => {
+      await loadLeaderConfig();
+      const before = Object.keys(wmStore.getSnapshot().windows).length;
+
+      press({ key: "q", code: "KeyQ", metaKey: true });
+
+      expect(Object.keys(wmStore.getSnapshot().windows).length).toBe(before + 1);
+    });
+  });
+
   it("resyncs the WM model on a native fullscreenchange exit (Keyboard Lock unavailable/denied)", () => {
     // jsdom has no Fullscreen API — document.fullscreenElement is always undefined, the same
     // observable state as a real browser that exited fullscreen on its own (native Esc) without

@@ -1,6 +1,19 @@
 import { colorToRgb, parseBorder, parseColor } from "./color.js";
 import { DEFAULT_WEBOS_CONFIG } from "./defaults.js";
-import { DEFAULT_WALLPAPERS, type ParsedConf, type Wallpaper, type WebosConfig } from "./types.js";
+import {
+  DEFAULT_WALLPAPERS,
+  type ModKey,
+  type ParsedConf,
+  type Wallpaper,
+  type WebosConfig,
+} from "./types.js";
+
+const MOD_KEYS: readonly ModKey[] = ["super", "ctrl+alt", "leader"];
+
+function modKey(raw: string | undefined, fallback: ModKey): ModKey {
+  const lower = raw?.trim().toLowerCase();
+  return (MOD_KEYS as readonly string[]).includes(lower ?? "") ? (lower as ModKey) : fallback;
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -48,6 +61,7 @@ export function resolveConfig(parsed: ParsedConf): WebosConfig {
       rounding: Math.max(0, num(get("general:rounding"), d.general.rounding)),
       activeBorder,
       inactiveBorder,
+      modKey: modKey(get("general:mod_key"), d.general.modKey),
     },
     decoration: {
       windowBg: parseColor(get("decoration:window_bg")) ?? d.decoration.windowBg,
