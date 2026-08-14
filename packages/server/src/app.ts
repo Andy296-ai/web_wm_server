@@ -15,6 +15,7 @@ import { registerSecurity } from "./plugins/security.js";
 import { registerAuthRoutes } from "./routes/auth.js";
 import { registerConfigRoutes } from "./routes/config.js";
 import { registerDockerRoutes } from "./routes/docker.js";
+import { registerArchiveRoutes } from "./routes/archive.js";
 import { registerFsRoutes } from "./routes/fs.js";
 import { registerGitRoutes } from "./routes/git.js";
 import { registerMediaRoutes } from "./routes/media.js";
@@ -62,6 +63,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
   registerThemeRoutes(app, resolveHyprSrc(env));
   registerDockerRoutes(app, resolveDockerSocket(env));
   registerGitRoutes(app, fsRoot);
+  registerArchiveRoutes(app, fsRoot);
   registerWsRoute(app, ptyManager, fsRoot, sysmonHub);
 
   return app;

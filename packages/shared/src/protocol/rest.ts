@@ -150,6 +150,41 @@ export interface GitPushResponse {
   output: string;
 }
 
+// ---- /api/archive ----
+
+/** A bare filename, no `/` or `..` — always resolved as a direct child of `dirPath` (itself
+ * jail-checked separately), so it can never smuggle its own path traversal. */
+const BareNameSchema = z
+  .string()
+  .min(1)
+  .refine((v) => !v.includes("/") && !v.includes("\\") && v !== "." && v !== "..", {
+    message: "expected a bare filename, not a path",
+  });
+
+export const ArchiveFormatSchema = z.enum(["zip", "tar.gz"]);
+export type ArchiveFormat = z.infer<typeof ArchiveFormatSchema>;
+
+export const ArchiveCreateRequestSchema = z.object({
+  dirPath: RelPathSchema.default(""),
+  sourceName: BareNameSchema,
+  destName: BareNameSchema,
+  format: ArchiveFormatSchema,
+});
+
+export const ArchiveExtractRequestSchema = z.object({
+  dirPath: RelPathSchema.default(""),
+  archiveName: BareNameSchema,
+});
+
+export interface ArchiveExtractResponse {
+  destPath: string;
+}
+
+export interface ArchiveStatusResponse {
+  zip: boolean;
+  unzip: boolean;
+}
+
 // ---- /api/transcode (TRANSCODE=1 only) ----
 
 export const TranscodePlaylistQuerySchema = z.object({

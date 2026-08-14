@@ -3,6 +3,7 @@ import type { FsEntry } from "@webos-tide/shared";
 import { notify } from "../components/notifications";
 import { configStore } from "../config/configStore";
 import { useConfig } from "../config/useConfig";
+import { ArchiveApiError, archiveStatus, createArchive, extractArchive } from "../lib/archiveApi";
 import {
   FsApiError,
   deletePath,
@@ -60,6 +61,10 @@ function joinPath(dir: string, name: string): string {
   return dir ? `${dir}/${name}` : name;
 }
 
+function isArchiveName(name: string): boolean {
+  return name.endsWith(".zip") || name.endsWith(".tar.gz") || name.endsWith(".tgz");
+}
+
 export function Files() {
   const config = useConfig();
   const extSets = useMemo<ExtSets>(
@@ -79,7 +84,12 @@ export function Files() {
   const [error, setError] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<{ path: string; value: string } | null>(null);
   const [creating, setCreating] = useState<string | null>(null);
+  const [zipEnabled, setZipEnabled] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    void archiveStatus().then((s) => setZipEnabled(s.zip && s.unzip));
+  }, []);
 
   const refresh = useCallback(async (targetPath: string) => {
     setLoading(true);
@@ -127,6 +137,32 @@ export function Files() {
   function openGitHere(): void {
     const win = wmStore.spawn("git");
     setWindowParams(win.id, { cwd: currentPath });
+  }
+
+  async function handleArchive(format: "zip" | "tar.gz"): Promise<void> {
+    if (!selected) return;
+    const sourceName = selected.split("/").pop() ?? selected;
+    const ext = format === "zip" ? ".zip" : ".tar.gz";
+    const destName = sourceName.replace(/\.[^./]+$/, "") + ext;
+    try {
+      await createArchive(currentPath, sourceName, destName, format);
+      notify("Файлы", `«${destName}» создан`);
+      await refresh(currentPath);
+    } catch (err) {
+      notify("Файлы", err instanceof ArchiveApiError ? err.message : String(err), "err");
+    }
+  }
+
+  async function handleExtract(): Promise<void> {
+    if (!selected) return;
+    const archiveName = selected.split("/").pop() ?? selected;
+    try {
+      const res = await extractArchive(currentPath, archiveName);
+      notify("Файлы", `Распаковано в «${res.destPath}»`);
+      await refresh(currentPath);
+    } catch (err) {
+      notify("Файлы", err instanceof ArchiveApiError ? err.message : String(err), "err");
+    }
   }
 
   async function handleCreateFolder(): Promise<void> {
@@ -269,6 +305,31 @@ export function Files() {
         </button>
         <button className="btn" onClick={openGitHere}>
           Git
+        </button>
+        <button
+          className="btn"
+          disabled={!selected}
+          onClick={() => void handleArchive("tar.gz")}
+          title="Архивировать в .tar.gz"
+        >
+          Архив (.tar.gz)
+        </button>
+        {zipEnabled && (
+          <button
+            className="btn"
+            disabled={!selected}
+            onClick={() => void handleArchive("zip")}
+            title="Архивировать в .zip"
+          >
+            Архив (.zip)
+          </button>
+        )}
+        <button
+          className="btn"
+          disabled={!selected || !isArchiveName(selected)}
+          onClick={() => void handleExtract()}
+        >
+          Извлечь
         </button>
         <label className="f-hidden-toggle">
           <input
