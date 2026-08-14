@@ -6,4 +6,5 @@ export * from "./resolve.js";
 export * from "./writer.js";
 export * from "./themeFile.js";
 export * from "./execOnce.js";
+export * from "./binds.js";
 export * from "./import/caelestia.js";
