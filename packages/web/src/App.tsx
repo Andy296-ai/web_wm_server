@@ -26,6 +26,7 @@ import { configStore } from "./config/configStore";
 import { useConfig } from "./config/useConfig";
 import { nextWallpaper } from "./lib/wallpaperActions";
 import { installKeybindEngine } from "./wm/keybindEngine";
+import { installSessionPersistence, restoreSession } from "./wm/sessionPersistence";
 import { WORKSPACE_COUNT, wmStore } from "./wm/store";
 import type { AppId } from "./wm/types";
 import { useWmState } from "./wm/useWm";
@@ -125,18 +126,20 @@ export function App() {
 
   useEffect(() => {
     if (phase !== "desktop") return;
-    const uninstall = installKeybindEngine({
+    const uninstallKeybinds = installKeybindEngine({
       toggleLauncher: () => setLauncherOpen((v) => !v),
       closeAllOverlays,
       hasOpenOverlay,
       onExit: () => setPhase("poweroff"),
     });
+    const uninstallSession = installSessionPersistence();
     function onResize(): void {
       wmStore.reflow();
     }
     window.addEventListener("resize", onResize);
     return () => {
-      uninstall();
+      uninstallKeybinds();
+      uninstallSession();
       window.removeEventListener("resize", onResize);
     };
   }, [phase, closeAllOverlays, hasOpenOverlay]);
@@ -144,6 +147,12 @@ export function App() {
   useEffect(() => {
     if (phase !== "desktop" || execRanRef.current) return;
     execRanRef.current = true;
+
+    // A saved session (this tab reloaded with windows open) takes over from the normal
+    // exec-once boot sequence entirely — restoring "what was open" and ALSO auto-launching
+    // exec-once's defaults on top would just duplicate windows.
+    if (restoreSession()) return;
+
     const execs = configStore.getSnapshot().config.execs;
     const toRun = execs.filter((id): id is AppId =>
       (BOOT_LAUNCHABLE_APP_IDS as readonly string[]).includes(id),

@@ -128,3 +128,11 @@ export const BOOT_LAUNCHABLE_APP_IDS: readonly AppId[] = [
   "monitor",
   "docker",
 ];
+
+/** Type guard against a string coming from somewhere untyped (webos.conf's `execs`, the dock's
+ * `dock:apps`, a saved session snapshot in sessionStorage) — the one place that knows the full
+ * set of real app ids, so every one of those call sites shares the same check instead of each
+ * keeping its own `Set`. */
+export function isAppId(id: string): id is AppId {
+  return Object.hasOwn(APPS, id);
+}
