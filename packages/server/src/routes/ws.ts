@@ -1,7 +1,8 @@
 import { ClientWsMessageSchema, type ServerWsMessage } from "@webos-tide/shared";
 import type { FastifyInstance } from "fastify";
 import { SESSION_COOKIE_NAME } from "../constants.js";
-import { resolveSafePath } from "../services/fsJail.js";
+import { FsJailError, resolveSafePath } from "../services/fsJail.js";
+import type { LogTailManager } from "../services/logTailManager.js";
 import type { PtyManager } from "../services/ptyManager.js";
 import { killProcess } from "../services/sysmon.js";
 import type { SysmonHub } from "../services/sysmonHub.js";
@@ -16,6 +17,7 @@ export function registerWsRoute(
   ptyManager: PtyManager,
   fsRoot: string,
   sysmonHub: SysmonHub,
+  logTailManager: LogTailManager,
 ): void {
   app.get("/ws", { websocket: true }, (socket, request) => {
     const token = request.cookies[SESSION_COOKIE_NAME];
@@ -72,12 +74,29 @@ export function registerWsRoute(
           socket.send(JSON.stringify(reply));
           break;
         }
+        case "logtail:start":
+          // Unlike pty:spawn's cwd (just a starting directory for an otherwise-unjailed shell),
+          // a bad path here means the whole request is invalid — no silent fallback, an error
+          // is sent back instead.
+          resolveSafePath(fsRoot, msg.path)
+            .then((abs) => logTailManager.start(msg.id, abs, socket))
+            .catch((err: unknown) => {
+              const error =
+                err instanceof FsJailError ? "недопустимый путь" : "не удалось открыть файл";
+              const reply: ServerWsMessage = { type: "logtail:end", id: msg.id, error };
+              socket.send(JSON.stringify(reply));
+            });
+          break;
+        case "logtail:stop":
+          logTailManager.stop(msg.id);
+          break;
       }
     });
 
     socket.on("close", () => {
       ptyManager.detachSocket(socket);
       sysmonHub.unsubscribe(socket);
+      logTailManager.detachSocket(socket);
     });
   });
 }

@@ -185,6 +185,26 @@ export interface ArchiveStatusResponse {
   unzip: boolean;
 }
 
+// ---- /api/systemd (read-only — see docs/decisions.md) ----
+
+export interface SystemdUnit {
+  unit: string;
+  load: string;
+  active: string;
+  sub: string;
+  description: string;
+}
+
+export interface SystemdUnitsResponse {
+  units: SystemdUnit[];
+}
+
+export const SystemdUnitQuerySchema = z.object({ unit: z.string().min(1) });
+
+export interface SystemdStatusResponse {
+  text: string;
+}
+
 // ---- /api/transcode (TRANSCODE=1 only) ----
 
 export const TranscodePlaylistQuerySchema = z.object({

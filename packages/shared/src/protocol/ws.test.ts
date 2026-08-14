@@ -101,3 +101,22 @@ describe("sysmon messages", () => {
     ).toBe(true);
   });
 });
+
+describe("logtail messages", () => {
+  it("accepts start/stop on the client side", () => {
+    expect(
+      ClientWsMessageSchema.safeParse({ type: "logtail:start", id: "a", path: "log.txt" }).success,
+    ).toBe(true);
+    expect(ClientWsMessageSchema.safeParse({ type: "logtail:stop", id: "a" }).success).toBe(true);
+  });
+
+  it("accepts data/end on the server side, end with or without an error", () => {
+    expect(
+      ServerWsMessageSchema.safeParse({ type: "logtail:data", id: "a", data: "line\n" }).success,
+    ).toBe(true);
+    expect(ServerWsMessageSchema.safeParse({ type: "logtail:end", id: "a" }).success).toBe(true);
+    expect(
+      ServerWsMessageSchema.safeParse({ type: "logtail:end", id: "a", error: "not found" }).success,
+    ).toBe(true);
+  });
+});

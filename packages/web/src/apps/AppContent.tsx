@@ -10,6 +10,7 @@ import { PdfViewer } from "./PdfViewer";
 import { PhotoViewer } from "./PhotoViewer";
 import { Docker } from "./Docker";
 import { Git } from "./Git";
+import { Logs } from "./Logs";
 import { Settings } from "./Settings";
 import { SystemMonitor } from "./SystemMonitor";
 
@@ -41,5 +42,7 @@ export function AppContent({ appId, windowId }: { appId: AppId; windowId: string
       return <Docker />;
     case "git":
       return <Git windowId={windowId} />;
+    case "logs":
+      return <Logs windowId={windowId} />;
   }
 }

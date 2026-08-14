@@ -1123,6 +1123,13 @@ html:not(.noblur) .wbody {
   white-space: nowrap;
 }
 
+.log-tail-body {
+  margin: 0 12px 12px;
+  height: 420px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
 .editor {
   height: 100%;
   display: flex;

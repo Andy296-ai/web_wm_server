@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdirSync, realpathSync } from "node:fs";
+import { appendFileSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
@@ -263,5 +263,55 @@ describe("/ws", () => {
     ws.send(JSON.stringify({ type: "sysmon:kill", pid: 1 }));
     await waitFor(() => killResult !== undefined);
     expect(killResult?.ok).toBe(false);
+  });
+
+  it("streams a real file's content live over logtail:start, jail-path-resolved", async () => {
+    const { app, fsRoot } = await buildTestApp();
+    openApp = app;
+    mkdirSync(path.join(fsRoot, "logs"));
+    const logPath = path.join(fsRoot, "logs", "app.log");
+    writeFileSync(logPath, "first line\n");
+    const port = await listen(app);
+    const cookie = await loginCookie(app);
+
+    const ws = await connect(port, cookie);
+    openSockets.push(ws);
+
+    let data = "";
+    let ended: { error?: string } | undefined;
+    ws.on("message", (raw) => {
+      const msg = JSON.parse(raw.toString()) as { type: string; data?: string; error?: string };
+      if (msg.type === "logtail:data" && msg.data) data += msg.data;
+      if (msg.type === "logtail:end") ended = { error: msg.error };
+    });
+
+    ws.send(JSON.stringify({ type: "logtail:start", id: "log-1", path: "logs/app.log" }));
+    await waitFor(() => data.includes("first line"));
+
+    appendFileSync(logPath, "second line\n");
+    await waitFor(() => data.includes("second line"));
+    expect(ended).toBeUndefined();
+
+    ws.send(JSON.stringify({ type: "logtail:stop", id: "log-1" }));
+  });
+
+  it("sends logtail:end with an error for a path that escapes the FS jail", async () => {
+    const { app } = await buildTestApp();
+    openApp = app;
+    const port = await listen(app);
+    const cookie = await loginCookie(app);
+
+    const ws = await connect(port, cookie);
+    openSockets.push(ws);
+
+    let ended: { error?: string } | undefined;
+    ws.on("message", (raw) => {
+      const msg = JSON.parse(raw.toString()) as { type: string; error?: string };
+      if (msg.type === "logtail:end") ended = { error: msg.error };
+    });
+
+    ws.send(JSON.stringify({ type: "logtail:start", id: "log-2", path: "../../etc/passwd" }));
+    await waitFor(() => ended !== undefined);
+    expect(ended?.error).toBeTruthy();
   });
 });

@@ -139,6 +139,12 @@ export function Files() {
     setWindowParams(win.id, { cwd: currentPath });
   }
 
+  function openLogsHere(): void {
+    if (!selected) return;
+    const win = wmStore.spawn("logs");
+    setWindowParams(win.id, { filePath: selected });
+  }
+
   async function handleArchive(format: "zip" | "tar.gz"): Promise<void> {
     if (!selected) return;
     const sourceName = selected.split("/").pop() ?? selected;
@@ -330,6 +336,9 @@ export function Files() {
           onClick={() => void handleExtract()}
         >
           Извлечь
+        </button>
+        <button className="btn" disabled={!selected} onClick={openLogsHere}>
+          Логи
         </button>
         <label className="f-hidden-toggle">
           <input

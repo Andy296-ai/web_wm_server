@@ -91,6 +91,34 @@ export const SysmonKillResultMessageSchema = z.object({
   error: z.string().optional(),
 });
 
+/** Starts a real `tail -f` on `path` (FS-jail-relative, resolved server-side the same way
+ * `pty:spawn`'s `cwd` is) — one session per `id`, so a client can tail several files at once
+ * (unlike sysmon's single shared stream, there's no "the one log" the way there's "the one
+ * system"). */
+export const LogtailStartMessageSchema = z.object({
+  type: z.literal("logtail:start"),
+  id: SessionIdSchema,
+  path: z.string(),
+});
+export const LogtailStopMessageSchema = z.object({
+  type: z.literal("logtail:stop"),
+  id: SessionIdSchema,
+});
+
+export const LogtailDataMessageSchema = z.object({
+  type: z.literal("logtail:data"),
+  id: SessionIdSchema,
+  data: z.string(),
+});
+/** Sent once, right after a failed start (bad path, file missing, jail escape) OR if `tail`
+ * itself exits later (file removed, permission revoked mid-stream) — either way, the session is
+ * gone server-side by the time this arrives. */
+export const LogtailEndMessageSchema = z.object({
+  type: z.literal("logtail:end"),
+  id: SessionIdSchema,
+  error: z.string().optional(),
+});
+
 export const ClientWsMessageSchema = z.discriminatedUnion("type", [
   PtySpawnMessageSchema,
   PtyAttachMessageSchema,
@@ -100,6 +128,8 @@ export const ClientWsMessageSchema = z.discriminatedUnion("type", [
   SysmonSubscribeMessageSchema,
   SysmonUnsubscribeMessageSchema,
   SysmonKillMessageSchema,
+  LogtailStartMessageSchema,
+  LogtailStopMessageSchema,
 ]);
 export type ClientWsMessage = z.infer<typeof ClientWsMessageSchema>;
 
@@ -108,6 +138,8 @@ export const ServerWsMessageSchema = z.discriminatedUnion("type", [
   PtyExitMessageSchema,
   SysmonStatsMessageSchema,
   SysmonKillResultMessageSchema,
+  LogtailDataMessageSchema,
+  LogtailEndMessageSchema,
 ]);
 export type ServerWsMessage = z.infer<typeof ServerWsMessageSchema>;
 export type ProcessInfo = z.infer<typeof ProcessInfoSchema>;

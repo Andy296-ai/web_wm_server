@@ -104,6 +104,14 @@ export const APPS: Record<AppId, AppDef> = {
     // multiple repos can be watched side by side.
     singleton: false,
   },
+  logs: {
+    id: "logs",
+    title: "Логи",
+    size: [820, 600],
+    keywords: "логи log tail systemd systemctl журнал юниты",
+    // same reasoning as Git — can be pointed at a different file each time.
+    singleton: false,
+  },
 };
 
 /** Apps that make sense standalone at boot (`exec-once = <id>`) — everything except editor/pdf/

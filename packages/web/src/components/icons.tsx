@@ -138,6 +138,15 @@ export function GitIcon() {
   );
 }
 
+export function LogsIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+      <rect x="2" y="2" width="12" height="12" rx="1.4" />
+      <path d="M4.5 5.5h7M4.5 8h5M4.5 10.5h6" />
+    </svg>
+  );
+}
+
 const APP_ICONS: Record<AppId, () => React.JSX.Element> = {
   terminal: TermIcon,
   files: FilesIcon,
@@ -148,6 +157,7 @@ const APP_ICONS: Record<AppId, () => React.JSX.Element> = {
   monitor: MonitorIcon,
   docker: DockerIcon,
   git: GitIcon,
+  logs: LogsIcon,
   editor: EditorIcon,
   pdf: PdfIcon,
   media: MediaIcon,

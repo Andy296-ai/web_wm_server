@@ -8,6 +8,7 @@ export type AppId =
   | "monitor"
   | "docker"
   | "git"
+  | "logs"
   | "editor"
   | "pdf"
   | "media"

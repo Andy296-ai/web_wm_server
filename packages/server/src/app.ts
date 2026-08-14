@@ -19,10 +19,12 @@ import { registerArchiveRoutes } from "./routes/archive.js";
 import { registerFsRoutes } from "./routes/fs.js";
 import { registerGitRoutes } from "./routes/git.js";
 import { registerMediaRoutes } from "./routes/media.js";
+import { registerSystemdRoutes } from "./routes/systemd.js";
 import { registerThemeRoutes } from "./routes/theme.js";
 import { registerTranscodeRoutes } from "./routes/transcode.js";
 import { registerWsRoute } from "./routes/ws.js";
 import { createConfigStore } from "./services/configStore.js";
+import { createLogTailManager } from "./services/logTailManager.js";
 import { createPtyManager } from "./services/ptyManager.js";
 import { SysmonHub } from "./services/sysmonHub.js";
 import { resolveShell } from "./util/resolveShell.js";
@@ -53,6 +55,8 @@ export async function buildApp(options: BuildAppOptions = {}) {
   app.addHook("onClose", () => ptyManager.dispose());
   const sysmonHub = new SysmonHub();
   app.addHook("onClose", () => sysmonHub.dispose());
+  const logTailManager = createLogTailManager();
+  app.addHook("onClose", () => logTailManager.dispose());
 
   app.get("/api/health", async () => ({ ok: true, shared: SHARED_PACKAGE_NAME }));
   registerAuthRoutes(app, { authPassword: env.AUTH_PASSWORD, cookieSecure: env.COOKIE_SECURE });
@@ -64,7 +68,8 @@ export async function buildApp(options: BuildAppOptions = {}) {
   registerDockerRoutes(app, resolveDockerSocket(env));
   registerGitRoutes(app, fsRoot);
   registerArchiveRoutes(app, fsRoot);
-  registerWsRoute(app, ptyManager, fsRoot, sysmonHub);
+  registerSystemdRoutes(app);
+  registerWsRoute(app, ptyManager, fsRoot, sysmonHub, logTailManager);
 
   return app;
 }
