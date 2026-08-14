@@ -38,7 +38,11 @@ animations {
 }
 
 misc {
-    wallpaper = waves           # waves | grid | peaks | dots | flat
+    wallpaper = waves           # waves | grid | peaks | dots | flat — процедурные, без картинки
+    # wallpaper_image = pics/sunset.jpg   # путь внутри файлового джейла — картинка вместо процедурных обоев
+    # wallpaper_fit = cover               # cover | contain | tile | center
+    # wallpaper_blur = 0                  # px, 0-40
+    # wallpaper_dim = 0                   # затемнение поверх, 0-1
     accent = $accent
     hostname = webos
 }
@@ -118,6 +122,10 @@ export const DEFAULT_WEBOS_CONFIG: WebosConfig = {
   },
   misc: {
     wallpaper: "waves",
+    wallpaperImage: "",
+    wallpaperFit: "cover",
+    wallpaperBlur: 0,
+    wallpaperDim: 0,
     accent: "rgba(67, 217, 173, 1.000)",
     accentRgb: [67, 217, 173],
     hostname: "webos",

@@ -68,8 +68,22 @@ export type Wallpaper = "waves" | "grid" | "peaks" | "dots" | "flat";
 
 export const DEFAULT_WALLPAPERS: readonly Wallpaper[] = ["waves", "grid", "peaks", "dots", "flat"];
 
+/** How a raster wallpaper image fills the screen — the same four modes real desktop
+ * environments offer, applied via CSS `background-size`/`background-repeat`. */
+export type WallpaperFit = "cover" | "contain" | "tile" | "center";
+
+export const WALLPAPER_FITS: readonly WallpaperFit[] = ["cover", "contain", "tile", "center"];
+
 export interface MiscConfig {
+  /** Procedural pattern name — only rendered when `wallpaperImage` is empty. */
   wallpaper: Wallpaper;
+  /** FS-jail-relative path to a raster image; "" falls back to the procedural `wallpaper`. */
+  wallpaperImage: string;
+  wallpaperFit: WallpaperFit;
+  /** CSS blur radius in px, 0 = off. */
+  wallpaperBlur: number;
+  /** Dark overlay opacity 0-1, 0 = off. */
+  wallpaperDim: number;
   /** CSS color string. */
   accent: string;
   /** [r,g,b] for canvas-based wallpaper rendering. */

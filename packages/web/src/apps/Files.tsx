@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { FsEntry } from "@webos-tide/shared";
 import { notify } from "../components/notifications";
+import { configStore } from "../config/configStore";
 import {
   FsApiError,
   deletePath,
@@ -165,6 +166,13 @@ export function Files() {
     }
   }
 
+  async function handleSetWallpaper(): Promise<void> {
+    if (!selected) return;
+    const res = await configStore.patchValue("misc:wallpaper_image", selected);
+    if (res.ok) notify("Обои", `«${selected.split("/").pop()}» установлен как обои`);
+    else notify("Обои", "Не удалось сохранить — проверьте webos.conf", "err");
+  }
+
   function handleDownload(): void {
     if (!selected) return;
     const a = document.createElement("a");
@@ -206,6 +214,13 @@ export function Files() {
         </button>
         <button className="btn" disabled={!selected} onClick={handleDownload}>
           Скачать
+        </button>
+        <button
+          className="btn"
+          disabled={!selected || !IMAGE_EXT.has(extOf(selected))}
+          onClick={() => void handleSetWallpaper()}
+        >
+          Обои
         </button>
         <button
           className="btn"

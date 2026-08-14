@@ -2,9 +2,11 @@ import { colorToRgb, parseBorder, parseColor } from "./color.js";
 import { DEFAULT_WEBOS_CONFIG } from "./defaults.js";
 import {
   DEFAULT_WALLPAPERS,
+  WALLPAPER_FITS,
   type ModKey,
   type ParsedConf,
   type Wallpaper,
+  type WallpaperFit,
   type WebosConfig,
 } from "./types.js";
 
@@ -13,6 +15,13 @@ const MOD_KEYS: readonly ModKey[] = ["super", "ctrl+alt", "leader"];
 function modKey(raw: string | undefined, fallback: ModKey): ModKey {
   const lower = raw?.trim().toLowerCase();
   return (MOD_KEYS as readonly string[]).includes(lower ?? "") ? (lower as ModKey) : fallback;
+}
+
+function wallpaperFit(raw: string | undefined, fallback: WallpaperFit): WallpaperFit {
+  const lower = raw?.trim().toLowerCase();
+  return (WALLPAPER_FITS as readonly string[]).includes(lower ?? "")
+    ? (lower as WallpaperFit)
+    : fallback;
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -80,6 +89,10 @@ export function resolveConfig(parsed: ParsedConf): WebosConfig {
     },
     misc: {
       wallpaper,
+      wallpaperImage: get("misc:wallpaper_image") ?? d.misc.wallpaperImage,
+      wallpaperFit: wallpaperFit(get("misc:wallpaper_fit"), d.misc.wallpaperFit),
+      wallpaperBlur: clamp(num(get("misc:wallpaper_blur"), d.misc.wallpaperBlur), 0, 40),
+      wallpaperDim: clamp(num(get("misc:wallpaper_dim"), d.misc.wallpaperDim), 0, 1),
       accent,
       accentRgb,
       hostname: get("misc:hostname") ?? d.misc.hostname,

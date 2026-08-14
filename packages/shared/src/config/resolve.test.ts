@@ -59,4 +59,37 @@ describe("resolveConfig", () => {
       "linear-gradient(0deg, rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000))",
     );
   });
+
+  it("defaults the raster wallpaper fields to an empty image (procedural fallback) and cover fit", () => {
+    const config = resolveConfig(parseConf(""));
+    expect(config.misc.wallpaperImage).toBe("");
+    expect(config.misc.wallpaperFit).toBe("cover");
+    expect(config.misc.wallpaperBlur).toBe(0);
+    expect(config.misc.wallpaperDim).toBe(0);
+  });
+
+  it("resolves a raster wallpaper's path/fit/blur/dim", () => {
+    const config = resolveConfig(
+      parseConf(
+        `misc {\n    wallpaper_image = pics/sunset.jpg\n    wallpaper_fit = tile\n    wallpaper_blur = 12\n    wallpaper_dim = 0.4\n}\n`,
+      ),
+    );
+    expect(config.misc.wallpaperImage).toBe("pics/sunset.jpg");
+    expect(config.misc.wallpaperFit).toBe("tile");
+    expect(config.misc.wallpaperBlur).toBe(12);
+    expect(config.misc.wallpaperDim).toBe(0.4);
+  });
+
+  it("falls back to cover for an unknown wallpaper_fit instead of throwing", () => {
+    const config = resolveConfig(parseConf(`misc {\n    wallpaper_fit = stretch\n}\n`));
+    expect(config.misc.wallpaperFit).toBe("cover");
+  });
+
+  it("clamps wallpaper_blur into [0, 40] and wallpaper_dim into [0, 1]", () => {
+    const config = resolveConfig(
+      parseConf(`misc {\n    wallpaper_blur = 999\n    wallpaper_dim = 5\n}\n`),
+    );
+    expect(config.misc.wallpaperBlur).toBe(40);
+    expect(config.misc.wallpaperDim).toBe(1);
+  });
 });

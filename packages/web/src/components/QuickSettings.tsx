@@ -128,7 +128,7 @@ export function QuickSettings({ onOpenConf }: QuickSettingsProps): ReactNode {
 
       <div className="q-sec">Окна</div>
       <QRow
-        label="Размытие"
+        label="Размытие окон"
         min={0}
         max={14}
         value={config.decoration.blurSize}
@@ -173,15 +173,56 @@ export function QuickSettings({ onOpenConf }: QuickSettingsProps): ReactNode {
           <WallpaperThumb
             key={name}
             name={name}
-            active={config.misc.wallpaper === name}
+            active={!config.misc.wallpaperImage && config.misc.wallpaper === name}
             accentRgb={config.misc.accentRgb}
             onClick={() => {
               patch("misc:wallpaper", name);
+              // Switching to a procedural pattern only has an effect once any picture wallpaper
+              // is cleared — Wallpaper.tsx prefers wallpaperImage whenever it's set.
+              if (config.misc.wallpaperImage) patch("misc:wallpaper_image", "");
               notify("Обои", name);
             }}
           />
         ))}
       </div>
+
+      {config.misc.wallpaperImage && (
+        <>
+          <div className="q-row">
+            <label>Картинка</label>
+            <output
+              style={{ flex: 1, textAlign: "right", overflow: "hidden", textOverflow: "ellipsis" }}
+            >
+              {config.misc.wallpaperImage.split("/").pop()}
+            </output>
+          </div>
+          <div className="q-pills">
+            {(["cover", "contain", "tile", "center"] as const).map((fit) => (
+              <button
+                key={fit}
+                className={"q-p" + (config.misc.wallpaperFit === fit ? " act" : "")}
+                onClick={() => patch("misc:wallpaper_fit", fit)}
+              >
+                {fit}
+              </button>
+            ))}
+          </div>
+          <QRow
+            label="Размытие обоев"
+            min={0}
+            max={40}
+            value={config.misc.wallpaperBlur}
+            onChange={(v) => patch("misc:wallpaper_blur", String(v))}
+          />
+          <QRow
+            label="Затемнение %"
+            min={0}
+            max={100}
+            value={Math.round(config.misc.wallpaperDim * 100)}
+            onChange={(v) => patch("misc:wallpaper_dim", (v / 100).toFixed(2))}
+          />
+        </>
+      )}
 
       <div className="q-foot">
         <button
