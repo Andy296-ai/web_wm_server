@@ -57,7 +57,10 @@ pnpm lint
 **Через Docker (рекомендуется)** — см. [`docker/README.md`](docker/README.md): собранный
 `docker compose up` с TLS-терминацией на nginx, сервер — от непривилегированного пользователя.
 
-**Без Docker** — соберите (`pnpm build`) и запустите `node packages/server/dist/index.js`:
+**Без Docker** — соберите (`pnpm build`) и запустите `node packages/server/dist/index.js`, либо
+`AUTH_PASSWORD=... ./start.sh` (обёртка: проверяет `pnpm`, ставит зависимости при необходимости,
+собирает и запускает тем же способом — остальные переменные вроде `PORT`/`WEBSOS_ROOT`
+прокидывайте через окружение перед вызовом):
 
 - **Не от root.** Сервер спавнит реальные PTY-шеллы и пишет на файловую систему в пределах
   `$WEBSOS_ROOT` — компрометация процесса не должна означать компрометацию всей машины. Заведите
@@ -85,3 +88,4 @@ pnpm lint
 - Единственная exec-поверхность — PTY-терминал; никаких отдельных exec-эндпоинтов
 - `helmet`, rate-limit на `/api/auth/login`, zod-валидация на всех ручках
 - Пароль → httpOnly cookie-сессия (in-memory), `Secure` по умолчанию
+# web_wm_server
