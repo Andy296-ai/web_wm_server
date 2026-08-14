@@ -1086,6 +1086,39 @@ video.mediap-el {
 .q-sw button.act {
   border-color: #fff;
 }
+.q-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.q-color-row input[type="color"] {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+.q-hex-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #ffffff06;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.q-hex-input:focus {
+  outline: 0;
+  border-color: var(--acc);
+}
+.q-color-row .btn {
+  padding: 6px 10px;
+}
 .q-wp {
   display: flex;
   gap: 8px;

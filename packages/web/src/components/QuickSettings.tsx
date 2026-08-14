@@ -1,25 +1,146 @@
-import { DEFAULT_CONF, DEFAULT_WALLPAPERS, type Wallpaper } from "@webos-tide/shared";
-import { useEffect, useRef, type ReactNode } from "react";
+import {
+  DEFAULT_CONF,
+  DEFAULT_WALLPAPERS,
+  setConfigValue,
+  type Wallpaper,
+} from "@webos-tide/shared";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { configStore } from "../config/configStore";
 import { useConfig } from "../config/useConfig";
 import { drawWallpaper } from "../lib/wallpaper";
 import { notify } from "./notifications";
 
-const ACCENTS: Array<[string, string]> = [
-  ["Морской", "#43d9ad"],
-  ["Лагуна", "#64b6ff"],
-  ["Шартрез", "#b8e34d"],
-  ["Янтарь", "#ffb454"],
-  ["Коралл", "#ff7a6b"],
-  ["Фуксия", "#e467c8"],
-];
-
 function hexToConfColor(hex: string, alpha = "ff"): string {
   return `rgba(${hex.slice(1)}${alpha})`;
 }
 
+/** Best-effort inverse of `hexToConfColor`/`resolveConfig`'s color pipeline — `misc.accent` on
+ * the resolved config is always a CSS `rgba(...)` string (see color.ts), never the original hex,
+ * so displaying it in a hex input/native color swatch means parsing it back out. */
+function rgbStringToHex(css: string): string {
+  const m = css.match(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+  if (!m) return "#43d9ad";
+  const toHex = (n: string) =>
+    Math.max(0, Math.min(255, Number(n)))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${toHex(m[1] as string)}${toHex(m[2] as string)}${toHex(m[3] as string)}`;
+}
+
+const HEX_RE = /^#?([0-9a-fA-F]{6})$/;
+
+function normalizeHex(raw: string): string | null {
+  const m = raw.trim().match(HEX_RE);
+  return m ? `#${(m[1] as string).toLowerCase()}` : null;
+}
+
+/**
+ * Sets both the accent and the active-border gradient from one hex — the border keeps the
+ * existing two-stop-gradient look (same hue, lower alpha on the second stop) rather than
+ * collapsing to a flat color, matching what the old fixed swatches did.
+ *
+ * Both edits are folded into ONE PUT against the same base text, not two independent
+ * `patch()` calls — `patchValue` reads `configStore`'s current text synchronously and only
+ * updates the store once its PUT resolves, so two unawaited calls in a row both diff against
+ * the SAME stale snapshot; whichever PUT's response lands last wins and silently discards the
+ * other's edit. Reproduced this for real while verifying: accent kept reverting to `$accent`
+ * because the border's PUT (computed from the pre-accent-change snapshot) landed second. See
+ * docs/decisions.md.
+ */
+function applyAccent(hex: string): void {
+  const withAccent = setConfigValue(
+    configStore.getSnapshot().text,
+    "misc:accent",
+    hexToConfColor(hex),
+  );
+  const withBorder = setConfigValue(
+    withAccent,
+    "general:col.active_border",
+    `${hexToConfColor(hex)} ${hexToConfColor(hex, "99")} 45deg`,
+  );
+  void configStore.applyText(withBorder);
+}
+
 function patch(path: string, value: string): void {
   void configStore.patchValue(path, value);
+}
+
+// Chromium-only, no lib.dom.d.ts typings yet — feature-detected before use.
+interface EyeDropperApi {
+  open: () => Promise<{ sRGBHex: string }>;
+}
+interface WindowWithEyeDropper extends Window {
+  EyeDropper?: new () => EyeDropperApi;
+}
+
+function AccentPicker({ accent }: { accent: string }) {
+  const resolvedHex = rgbStringToHex(accent);
+  const [hexDraft, setHexDraft] = useState(resolvedHex);
+  // Tracks the last `accent` a draft reset was based on — adjusted during render (React's own
+  // documented pattern for "derive state from a changing prop, but allow a local override in
+  // the meantime"), not an effect: only resync when the resolved config actually changed
+  // (e.g. a preset click, or another client editing it), never on every keystroke's own
+  // round-trip, which would otherwise fight typing a color still being corrected mid-edit.
+  const [syncedAccent, setSyncedAccent] = useState(accent);
+  if (accent !== syncedAccent) {
+    setSyncedAccent(accent);
+    setHexDraft(resolvedHex);
+  }
+
+  function commitDraft(): void {
+    const normalized = normalizeHex(hexDraft);
+    if (normalized) {
+      applyAccent(normalized);
+    } else {
+      setHexDraft(resolvedHex); // invalid input — revert instead of silently keeping garbage
+      notify("Акцент", `«${hexDraft}» — не похоже на #RRGGBB`, "err");
+    }
+  }
+
+  async function pickWithEyeDropper(): Promise<void> {
+    const Ctor = (window as WindowWithEyeDropper).EyeDropper;
+    if (!Ctor) return;
+    try {
+      const result = await new Ctor().open();
+      applyAccent(result.sRGBHex);
+    } catch {
+      // user cancelled the pick (Escape/click-away) — not an error
+    }
+  }
+
+  const eyeDropperSupported = typeof (window as WindowWithEyeDropper).EyeDropper === "function";
+
+  return (
+    <div className="q-color-row">
+      <input
+        type="color"
+        value={resolvedHex}
+        onChange={(e) => applyAccent(e.target.value)}
+        title="Выбрать цвет"
+      />
+      <input
+        type="text"
+        className="q-hex-input"
+        value={hexDraft}
+        spellCheck={false}
+        onChange={(e) => setHexDraft(e.target.value)}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === "Enter") commitDraft();
+        }}
+        onBlur={commitDraft}
+      />
+      {eyeDropperSupported && (
+        <button
+          className="btn"
+          title="Пипетка (выбрать цвет с экрана)"
+          onClick={() => void pickWithEyeDropper()}
+        >
+          🖉
+        </button>
+      )}
+    </div>
+  );
 }
 
 interface QRowProps {
@@ -150,22 +271,7 @@ export function QuickSettings({ onOpenConf }: QuickSettingsProps): ReactNode {
       />
 
       <div className="q-sec">Акцент</div>
-      <div className="q-sw">
-        {ACCENTS.map(([name, hex]) => (
-          <button
-            key={hex}
-            style={{ background: hex }}
-            title={name}
-            onClick={() => {
-              patch("misc:accent", hexToConfColor(hex));
-              patch(
-                "general:col.active_border",
-                `${hexToConfColor(hex)} ${hexToConfColor(hex, "99")} 45deg`,
-              );
-            }}
-          />
-        ))}
-      </div>
+      <AccentPicker accent={config.misc.accent} />
 
       <div className="q-sec">Обои</div>
       <div className="q-wp">
