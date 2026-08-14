@@ -14,6 +14,7 @@ import { Bar } from "./components/Bar";
 import { BootScreen } from "./components/BootScreen";
 import { Calendar } from "./components/Calendar";
 import { ContextMenu, type ContextMenuState } from "./components/ContextMenu";
+import { Dock } from "./components/Dock";
 import { Launcher } from "./components/Launcher";
 import { notify } from "./components/notifications";
 import { Notifications } from "./components/Notifications";
@@ -248,6 +249,7 @@ export function App() {
         onToggleCalendar={() => setCalOpen((v) => !v)}
       />
       <WorkspaceLayers />
+      <Dock />
       {launcherOpen && <Launcher onClose={() => setLauncherOpen(false)} />}
       {qsOpen && (
         <QuickSettings

@@ -160,4 +160,25 @@ describe("resolveConfig", () => {
       "avif",
     ]);
   });
+
+  it("defaults the dock to enabled with terminal/files/conf pinned", () => {
+    const config = resolveConfig(parseConf(""));
+    expect(config.dock.enabled).toBe(true);
+    expect(config.dock.apps).toEqual(["terminal", "files", "conf"]);
+  });
+
+  it("resolves a custom dock app list", () => {
+    const config = resolveConfig(parseConf(`dock {\n    apps = terminal,notes\n}\n`));
+    expect(config.dock.apps).toEqual(["terminal", "notes"]);
+  });
+
+  it("treats an explicit empty dock.apps as a deliberate empty dock, not a fallback", () => {
+    const config = resolveConfig(parseConf(`dock {\n    apps = \n}\n`));
+    expect(config.dock.apps).toEqual([]);
+  });
+
+  it("resolves dock.enabled = false", () => {
+    const config = resolveConfig(parseConf(`dock {\n    enabled = false\n}\n`));
+    expect(config.dock.enabled).toBe(false);
+  });
 });

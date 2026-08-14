@@ -43,6 +43,17 @@ function extList(raw: string | undefined, fallback: readonly string[]): readonly
   return list.length > 0 ? list : fallback;
 }
 
+/** Same comma-splitting as `extList`, but an explicit empty value is kept as `[]` rather than
+ * falling back to the default — unlike an extension list (empty would mean "no file opens this
+ * app," clearly not intended), an empty dock is a normal, deliberate choice. */
+function commaList(raw: string | undefined, fallback: readonly string[]): readonly string[] {
+  if (raw === undefined) return fallback;
+  return raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
@@ -129,6 +140,10 @@ export function resolveConfig(parsed: ParsedConf): WebosConfig {
       audioExt: extList(get("apps:audio_ext"), d.apps.audioExt),
       videoExt: extList(get("apps:video_ext"), d.apps.videoExt),
       imageExt: extList(get("apps:image_ext"), d.apps.imageExt),
+    },
+    dock: {
+      enabled: bool(get("dock:enabled"), d.dock.enabled),
+      apps: commaList(get("dock:apps"), d.dock.apps),
     },
     binds: parsed.binds,
     execs: parsed.execs,

@@ -254,6 +254,53 @@ kbd {
   font-weight: 500;
 }
 
+/* ============ ДОК ============ */
+#dock {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  translate: -50% 0;
+  z-index: 60;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(var(--blurpx));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.dock-item {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--dim);
+  transition: 0.14s var(--ease);
+}
+.dock-item svg {
+  width: 18px;
+  height: 18px;
+}
+.dock-item:hover {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink);
+  transform: translateY(-3px);
+}
+.dock-item.occ::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  translate: -50% 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--acc);
+}
+
 /* ============ ВОРКСПЕЙСЫ / ОКНА ============ */
 #workspaces {
   position: fixed;
@@ -1435,6 +1482,31 @@ video.mediap-el {
 }
 .l-it.sel .tx b {
   color: var(--acc);
+}
+.l-pin {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+  opacity: 0;
+}
+.l-it:hover .l-pin,
+.l-pin.act {
+  opacity: 1;
+}
+.l-pin:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+.l-pin.act {
+  color: var(--acc);
+}
+.l-pin svg {
+  width: 14px;
+  height: 14px;
 }
 .l-foot {
   display: flex;

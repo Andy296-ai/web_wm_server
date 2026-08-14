@@ -116,12 +116,22 @@ export interface AppsConfig {
   imageExt: readonly string[];
 }
 
+/** Pinned-apps dock. `apps` are AppId strings, but `packages/shared` doesn't know the concrete
+ * AppId union (that's a web-package-only concept, same reason `WebosConfig.execs` is untyped
+ * `string[]` rather than `AppId[]`) — the web layer filters against its own known app ids when
+ * consuming this, same pattern `App.tsx`'s boot sequence already uses for `execs`. */
+export interface DockConfig {
+  enabled: boolean;
+  apps: readonly string[];
+}
+
 export interface WebosConfig {
   general: GeneralConfig;
   decoration: DecorationConfig;
   animations: AnimationsConfig;
   misc: MiscConfig;
   apps: AppsConfig;
+  dock: DockConfig;
   binds: Bind[];
   execs: string[];
 }

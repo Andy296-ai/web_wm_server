@@ -58,6 +58,11 @@ apps {
     image_ext = png,jpg,jpeg,gif,webp,svg,bmp,avif
 }
 
+dock {
+    enabled = true
+    apps = terminal,files,conf
+}
+
 # Автозапуск при входе
 exec-once = terminal
 
@@ -150,6 +155,10 @@ export const DEFAULT_WEBOS_CONFIG: WebosConfig = {
     audioExt: ["mp3", "flac", "wav", "ogg", "oga", "m4a", "aac", "opus"],
     videoExt: ["mp4", "webm", "mkv", "mov", "avi"],
     imageExt: ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"],
+  },
+  dock: {
+    enabled: true,
+    apps: ["terminal", "files", "conf"],
   },
   binds: [],
   execs: ["terminal"],

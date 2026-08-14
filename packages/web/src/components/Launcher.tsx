@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { APPS } from "../apps/registry";
 import { configStore } from "../config/configStore";
+import { useConfig } from "../config/useConfig";
 import { nextWallpaper } from "../lib/wallpaperActions";
+import { pinToDock, unpinFromDock } from "../wm/dockActions";
 import { wmStore } from "../wm/store";
 import type { AppId } from "../wm/types";
 import { AppIcon, ConfIcon } from "./icons";
@@ -13,6 +15,9 @@ interface LauncherItem {
   desc: string;
   icon: ReactNode;
   run: () => void;
+  /** Only app items are pinnable — action items (wallpaper next, reload config) have no dock
+   * icon to represent them. */
+  appId?: AppId;
 }
 
 export interface LauncherProps {
@@ -20,6 +25,7 @@ export interface LauncherProps {
 }
 
 export function Launcher({ onClose }: LauncherProps) {
+  const config = useConfig();
   const [query, setQuery] = useState("");
   const [sel, setSel] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -37,6 +43,7 @@ export function Launcher({ onClose }: LauncherProps) {
         desc: def.keywords.split(" ").slice(0, 2).join(" · "),
         icon: <AppIcon appId={id} />,
         run: () => wmStore.openApp(id),
+        appId: id,
       };
     });
     const actionItems: LauncherItem[] = [
@@ -125,19 +132,38 @@ export function Launcher({ onClose }: LauncherProps) {
               </span>
             </div>
           )}
-          {filtered.map((it, i) => (
-            <div
-              key={it.key}
-              className={"l-it" + (i === clampedSel ? " sel" : "")}
-              onClick={() => runSelected(i)}
-            >
-              <span className="ic">{it.icon}</span>
-              <span className="tx">
-                <b>{it.title}</b>
-                <span>{it.desc}</span>
-              </span>
-            </div>
-          ))}
+          {filtered.map((it, i) => {
+            const pinned = it.appId ? config.dock.apps.includes(it.appId) : false;
+            return (
+              <div
+                key={it.key}
+                className={"l-it" + (i === clampedSel ? " sel" : "")}
+                onClick={() => runSelected(i)}
+              >
+                <span className="ic">{it.icon}</span>
+                <span className="tx">
+                  <b>{it.title}</b>
+                  <span>{it.desc}</span>
+                </span>
+                {it.appId && (
+                  <button
+                    className={"l-pin" + (pinned ? " act" : "")}
+                    title={pinned ? "Открепить от дока" : "Закрепить в доке"}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (pinned) unpinFromDock(it.appId as AppId);
+                      else pinToDock(it.appId as AppId);
+                    }}
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+                      <path d="M8 1.5v6M5 5.5h6l-1 3.5H6l-1-3.5Z" />
+                      <path d="M8 9v5.5" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </div>
         <div className="l-foot">
           <span>{filtered.length} пунктов</span>
