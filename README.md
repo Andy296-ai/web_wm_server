@@ -88,4 +88,5 @@ pnpm lint
 - Единственная exec-поверхность — PTY-терминал; никаких отдельных exec-эндпоинтов
 - `helmet`, rate-limit на `/api/auth/login`, zod-валидация на всех ручках
 - Пароль → httpOnly cookie-сессия (in-memory), `Secure` по умолчанию
+
 # web_wm_server

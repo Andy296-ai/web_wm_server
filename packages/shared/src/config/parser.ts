@@ -10,7 +10,7 @@ const VARIABLE_RE = /^\s*\$([\w-]+)\s*=\s*(.+?)\s*$/;
 
 /** Substitutes `$name` references with their values, longest names first to avoid `$accent`
  * swallowing part of `$accent2`. */
-function substituteVariables(text: string, vars: Record<string, string>): string {
+export function substituteVariables(text: string, vars: Record<string, string>): string {
   let out = text;
   for (const name of Object.keys(vars).sort((a, b) => b.length - a.length)) {
     out = out.split("$" + name).join(vars[name] ?? "");
