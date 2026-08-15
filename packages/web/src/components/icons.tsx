@@ -147,6 +147,16 @@ export function LogsIcon() {
   );
 }
 
+export function ClipboardIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+      <rect x="3.5" y="3" width="9" height="11.5" rx="1.2" />
+      <path d="M6 3V2.2A1.2 1.2 0 0 1 7.2 1h1.6A1.2 1.2 0 0 1 10 2.2V3" />
+      <path d="M6 8h4M6 10.5h4M6 5.5h2" />
+    </svg>
+  );
+}
+
 const APP_ICONS: Record<AppId, () => React.JSX.Element> = {
   terminal: TermIcon,
   files: FilesIcon,

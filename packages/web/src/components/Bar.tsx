@@ -3,7 +3,7 @@ import { APPS } from "../apps/registry";
 import { useConfig } from "../config/useConfig";
 import { WORKSPACE_COUNT, wmStore } from "../wm/store";
 import { useWmState } from "../wm/useWm";
-import { BrandIcon } from "./icons";
+import { BrandIcon, ClipboardIcon } from "./icons";
 
 interface BatteryManagerLike extends EventTarget {
   level: number;
@@ -16,9 +16,10 @@ interface NavigatorWithBattery extends Navigator {
 export interface BarProps {
   onToggleQuickSettings: () => void;
   onToggleCalendar: () => void;
+  onToggleClipboard: () => void;
 }
 
-export function Bar({ onToggleQuickSettings, onToggleCalendar }: BarProps) {
+export function Bar({ onToggleQuickSettings, onToggleCalendar, onToggleClipboard }: BarProps) {
   const wm = useWmState();
   const config = useConfig();
   const [clock, setClock] = useState(() => new Date().toLocaleTimeString("ru-RU"));
@@ -107,6 +108,9 @@ export function Bar({ onToggleQuickSettings, onToggleCalendar }: BarProps) {
         </div>
         <button className="chip" data-cal-btn title="Календарь" onClick={onToggleCalendar}>
           <b>{clock}</b>
+        </button>
+        <button className="chip" data-clip-btn title="Буфер обмена" onClick={onToggleClipboard}>
+          <ClipboardIcon />
         </button>
         <button
           className="chip"

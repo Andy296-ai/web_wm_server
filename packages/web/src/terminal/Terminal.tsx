@@ -5,6 +5,8 @@ import { Terminal as XTerm } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef } from "react";
 import { getWindowParams } from "../apps/windowParams";
+import { recordOsc52Copy } from "../lib/clipboardStore";
+import { decodeOsc52Payload } from "../lib/osc52";
 import { getWsClient } from "../ws/client";
 
 /** Renders one PTY session over the shared WS connection, inside a WM window. */
@@ -36,6 +38,17 @@ export function TerminalWindow({ windowId }: { windowId: string }) {
 
     term.open(container);
     fitAddon.fit();
+
+    // OSC 52 — a program running in the shell (tmux, vim, a CLI tool) asking to set the *system*
+    // clipboard directly, independent of any browser text selection. Only the "set" direction is
+    // handled — a `?` query asking to read the clipboard back is deliberately ignored, see
+    // lib/osc52.ts and docs/decisions.md.
+    const oscDisposable = term.parser.registerOscHandler(52, (data) => {
+      const text = decodeOsc52Payload(data);
+      if (text === null) return false;
+      void navigator.clipboard.writeText(text).then(() => recordOsc52Copy(text));
+      return true;
+    });
 
     let hasSpawned = false;
     function spawnOrAttach(): void {
@@ -70,6 +83,7 @@ export function TerminalWindow({ windowId }: { windowId: string }) {
 
     return () => {
       resizeObserver.disconnect();
+      oscDisposable.dispose();
       dataDisposable.dispose();
       unsubscribeData();
       unsubscribeStatus();

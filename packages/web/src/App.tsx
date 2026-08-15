@@ -13,6 +13,7 @@ import { BOOT_LAUNCHABLE_APP_IDS } from "./apps/registry";
 import { Bar } from "./components/Bar";
 import { BootScreen } from "./components/BootScreen";
 import { Calendar } from "./components/Calendar";
+import { ClipboardPanel } from "./components/ClipboardPanel";
 import { ContextMenu, type ContextMenuState } from "./components/ContextMenu";
 import { Dock } from "./components/Dock";
 import { Launcher } from "./components/Launcher";
@@ -24,6 +25,7 @@ import { Window } from "./components/Window";
 import { applyCssVars } from "./config/applyCssVars";
 import { configStore } from "./config/configStore";
 import { useConfig } from "./config/useConfig";
+import { installClipboardCapture } from "./lib/clipboardStore";
 import { nextWallpaper } from "./lib/wallpaperActions";
 import { installKeybindEngine } from "./wm/keybindEngine";
 import { installSessionPersistence, restoreSession } from "./wm/sessionPersistence";
@@ -80,6 +82,7 @@ export function App() {
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [qsOpen, setQsOpen] = useState(false);
   const [calOpen, setCalOpen] = useState(false);
+  const [clipOpen, setClipOpen] = useState(false);
   const [ctxMenu, setCtxMenu] = useState<ContextMenuState | null>(null);
   const execRanRef = useRef(false);
 
@@ -116,12 +119,13 @@ export function App() {
     setLauncherOpen(false);
     setQsOpen(false);
     setCalOpen(false);
+    setClipOpen(false);
     setCtxMenu(null);
   }, []);
 
   const hasOpenOverlay = useCallback(
-    () => launcherOpen || qsOpen || calOpen || ctxMenu !== null,
-    [launcherOpen, qsOpen, calOpen, ctxMenu],
+    () => launcherOpen || qsOpen || calOpen || clipOpen || ctxMenu !== null,
+    [launcherOpen, qsOpen, calOpen, clipOpen, ctxMenu],
   );
 
   useEffect(() => {
@@ -133,6 +137,7 @@ export function App() {
       onExit: () => setPhase("poweroff"),
     });
     const uninstallSession = installSessionPersistence();
+    const uninstallClipboard = installClipboardCapture();
     function onResize(): void {
       wmStore.reflow();
     }
@@ -140,6 +145,7 @@ export function App() {
     return () => {
       uninstallKeybinds();
       uninstallSession();
+      uninstallClipboard();
       window.removeEventListener("resize", onResize);
     };
   }, [phase, closeAllOverlays, hasOpenOverlay]);
@@ -209,6 +215,7 @@ export function App() {
     }
     if (!target.closest("#qs, [data-qs-btn]")) setQsOpen(false);
     if (!target.closest("#cal, [data-cal-btn]")) setCalOpen(false);
+    if (!target.closest("#clip, [data-clip-btn]")) setClipOpen(false);
     if (!target.closest("#ctx")) setCtxMenu(null);
   }
 
@@ -256,6 +263,7 @@ export function App() {
       <Bar
         onToggleQuickSettings={() => setQsOpen((v) => !v)}
         onToggleCalendar={() => setCalOpen((v) => !v)}
+        onToggleClipboard={() => setClipOpen((v) => !v)}
       />
       <WorkspaceLayers />
       <Dock />
@@ -273,6 +281,7 @@ export function App() {
         />
       )}
       {calOpen && <Calendar />}
+      {clipOpen && <ClipboardPanel />}
       {ctxMenu && <ContextMenu state={ctxMenu} onClose={() => setCtxMenu(null)} />}
       <Notifications />
     </div>
