@@ -6,12 +6,14 @@ import { AutostartTab } from "./settings/AutostartTab";
 import { DefaultAppsTab } from "./settings/DefaultAppsTab";
 import { KeybindsTab } from "./settings/KeybindsTab";
 import { ScreenTab } from "./settings/ScreenTab";
+import { WidgetsTab } from "./settings/WidgetsTab";
 
 const TABS = [
   "Внешний вид",
   "Клавиши",
   "Приложения по умолчанию",
   "Автозапуск",
+  "Виджеты",
   "Экран",
   "О системе",
 ] as const;
@@ -38,6 +40,7 @@ export function Settings() {
         {tab === "Клавиши" && <KeybindsTab />}
         {tab === "Приложения по умолчанию" && <DefaultAppsTab />}
         {tab === "Автозапуск" && <AutostartTab />}
+        {tab === "Виджеты" && <WidgetsTab />}
         {tab === "Экран" && <ScreenTab />}
         {tab === "О системе" && <About />}
       </div>

@@ -145,6 +145,10 @@ export function resolveConfig(parsed: ParsedConf): WebosConfig {
       enabled: bool(get("dock:enabled"), d.dock.enabled),
       apps: commaList(get("dock:apps"), d.dock.apps),
     },
+    widgets: {
+      enabled: bool(get("widgets:enabled"), d.widgets.enabled),
+      weatherLocation: get("widgets:weather_location") ?? d.widgets.weatherLocation,
+    },
     binds: parsed.binds,
     execs: parsed.execs,
   };

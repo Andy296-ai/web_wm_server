@@ -211,6 +211,18 @@ export interface SystemdStatusResponse {
   text: string;
 }
 
+// ---- /api/weather (proxies Open-Meteo, no API key — see docs/decisions.md) ----
+
+export const WeatherQuerySchema = z.object({ location: z.string().min(1) });
+
+export interface WeatherResponse {
+  locationName: string;
+  tempC: number;
+  weatherCode: number;
+  description: string;
+  windKph: number;
+}
+
 // ---- /api/transcode (TRANSCODE=1 only) ----
 
 export const TranscodePlaylistQuerySchema = z.object({

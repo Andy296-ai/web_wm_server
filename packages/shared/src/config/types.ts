@@ -125,6 +125,15 @@ export interface DockConfig {
   apps: readonly string[];
 }
 
+/** Desktop overlay widgets (clock/weather/system stats), always visible on empty desktop area,
+ * covered by windows placed over them — see docs/decisions.md. `weatherLocation` is a free-text
+ * place name geocoded server-side (empty string = not configured, widget shows a hint instead of
+ * fake/last-known data). */
+export interface WidgetsConfig {
+  enabled: boolean;
+  weatherLocation: string;
+}
+
 export interface WebosConfig {
   general: GeneralConfig;
   decoration: DecorationConfig;
@@ -132,6 +141,7 @@ export interface WebosConfig {
   misc: MiscConfig;
   apps: AppsConfig;
   dock: DockConfig;
+  widgets: WidgetsConfig;
   binds: Bind[];
   execs: string[];
 }

@@ -63,6 +63,11 @@ dock {
     apps = terminal,files,conf
 }
 
+widgets {
+    enabled = true
+    weather_location =
+}
+
 # Автозапуск при входе
 exec-once = terminal
 
@@ -159,6 +164,10 @@ export const DEFAULT_WEBOS_CONFIG: WebosConfig = {
   dock: {
     enabled: true,
     apps: ["terminal", "files", "conf"],
+  },
+  widgets: {
+    enabled: true,
+    weatherLocation: "",
   },
   binds: [],
   execs: ["terminal"],

@@ -22,6 +22,7 @@ import { registerMediaRoutes } from "./routes/media.js";
 import { registerSystemdRoutes } from "./routes/systemd.js";
 import { registerThemeRoutes } from "./routes/theme.js";
 import { registerTranscodeRoutes } from "./routes/transcode.js";
+import { registerWeatherRoutes } from "./routes/weather.js";
 import { registerWsRoute } from "./routes/ws.js";
 import { createConfigStore } from "./services/configStore.js";
 import { createLogTailManager } from "./services/logTailManager.js";
@@ -69,6 +70,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
   registerGitRoutes(app, fsRoot);
   registerArchiveRoutes(app, fsRoot);
   registerSystemdRoutes(app);
+  registerWeatherRoutes(app);
   registerWsRoute(app, ptyManager, fsRoot, sysmonHub, logTailManager);
 
   return app;

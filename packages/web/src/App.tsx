@@ -21,6 +21,7 @@ import { notify } from "./components/notifications";
 import { Notifications } from "./components/Notifications";
 import { QuickSettings } from "./components/QuickSettings";
 import { Wallpaper } from "./components/Wallpaper";
+import { Widgets } from "./components/Widgets";
 import { Window } from "./components/Window";
 import { applyCssVars } from "./config/applyCssVars";
 import { configStore } from "./config/configStore";
@@ -260,6 +261,7 @@ export function App() {
   return (
     <div onContextMenu={onDesktopContextMenu} onPointerDown={onDesktopPointerDown}>
       <Wallpaper />
+      <Widgets />
       <Bar
         onToggleQuickSettings={() => setQsOpen((v) => !v)}
         onToggleCalendar={() => setCalOpen((v) => !v)}

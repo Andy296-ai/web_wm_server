@@ -301,6 +301,93 @@ kbd {
   background: var(--acc);
 }
 
+/* ============ ВИДЖЕТЫ РАБОЧЕГО СТОЛА ============ */
+#widgets {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  user-select: none;
+}
+.wdg {
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  backdrop-filter: blur(6px);
+  width: 220px;
+}
+.wdg-clock .wdg-time {
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+.wdg-clock .wdg-date {
+  font-size: 11.5px;
+  color: var(--dim);
+  text-transform: capitalize;
+  margin-top: 2px;
+}
+.wdg-weather.wdg-hint {
+  font-size: 11.5px;
+  color: var(--faint);
+}
+.wdg-weather .wdg-temp {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.wdg-weather .wdg-wdesc {
+  font-size: 11.5px;
+  color: var(--dim);
+  margin-top: 2px;
+}
+.wdg-weather .wdg-dim {
+  font-size: 11.5px;
+  color: var(--faint);
+}
+.wdg-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wdg-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--dim);
+}
+.wdg-stat-row span {
+  width: 30px;
+  flex: none;
+  font-family: var(--mono);
+}
+.wdg-stat-row b {
+  width: 32px;
+  flex: none;
+  text-align: right;
+  color: var(--ink);
+}
+.wdg-bar {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  overflow: hidden;
+}
+.wdg-bar-fill {
+  height: 100%;
+  background: var(--grad);
+}
+
 /* ============ ВОРКСПЕЙСЫ / ОКНА ============ */
 #workspaces {
   position: fixed;

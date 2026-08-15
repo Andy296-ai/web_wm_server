@@ -181,4 +181,20 @@ describe("resolveConfig", () => {
     const config = resolveConfig(parseConf(`dock {\n    enabled = false\n}\n`));
     expect(config.dock.enabled).toBe(false);
   });
+
+  it("defaults widgets to enabled with no weather location configured", () => {
+    const config = resolveConfig(parseConf(""));
+    expect(config.widgets.enabled).toBe(true);
+    expect(config.widgets.weatherLocation).toBe("");
+  });
+
+  it("resolves a configured weather location", () => {
+    const config = resolveConfig(parseConf(`widgets {\n    weather_location = Moscow\n}\n`));
+    expect(config.widgets.weatherLocation).toBe("Moscow");
+  });
+
+  it("resolves widgets.enabled = false", () => {
+    const config = resolveConfig(parseConf(`widgets {\n    enabled = false\n}\n`));
+    expect(config.widgets.enabled).toBe(false);
+  });
 });
