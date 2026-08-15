@@ -49,6 +49,7 @@ misc {
     # slideshow_interval = 30             # секунды, минимум 3
     accent = $accent
     hostname = webos
+    ui_font = grotesk            # grotesk | unbounded | mono — шрифт интерфейса
 }
 
 apps {
@@ -154,6 +155,7 @@ export const DEFAULT_WEBOS_CONFIG: WebosConfig = {
     accent: "rgba(67, 217, 173, 1.000)",
     accentRgb: [67, 217, 173],
     hostname: "webos",
+    uiFont: "grotesk",
   },
   apps: {
     pdfExt: ["pdf"],

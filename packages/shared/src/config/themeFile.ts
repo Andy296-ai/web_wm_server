@@ -3,7 +3,7 @@ import { setConfigValue } from "./writer.js";
 
 /**
  * Flat "section:key" paths that make up a portable "theme" — the visual look (chrome
- * dark/light, accent, border colors, decoration/blur, corner rounding, animation feel).
+ * dark/light, accent, border colors, decoration/blur, corner rounding, animation feel, UI font).
  * Deliberately excludes: `general:layout`/gaps (workspace-density preference, not "look"),
  * keybinds/exec, `misc:wallpaper_image`/`slideshow_dir` (paths inside the FS jail — meaningless
  * on a machine that doesn't have that file), and `misc:hostname`. See docs/decisions.md.
@@ -23,6 +23,7 @@ export const THEME_FILE_KEYS: readonly string[] = [
   "animations:speed",
   "misc:accent",
   "misc:wallpaper",
+  "misc:ui_font",
 ];
 
 export const THEME_FILE_VERSION = 1;

@@ -6,6 +6,8 @@ import {
   parseConf,
   parseThemeFile,
   setConfigValue,
+  UI_FONTS,
+  type UiFont,
   type Wallpaper,
 } from "@webos-tide/shared";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
@@ -30,6 +32,28 @@ const THEME_PRESETS: Array<[string, string]> = [
 function hexToConfColor(hex: string, alpha = "ff"): string {
   return `rgba(${hex.slice(1)}${alpha})`;
 }
+
+// Short — the pill row is a fixed-width `flex: 1` layout shared with 2-4-option groups like
+// theme (dark/light) or wallpaper fit (cover/contain/tile/center); "Space Grotesk"/"JetBrains
+// Mono" at full length overflowed and wrapped inside their pill. Full names are still shown in
+// the notify() toast on selection.
+const UI_FONT_LABELS: Record<UiFont, string> = {
+  grotesk: "Grotesk",
+  unbounded: "Unbounded",
+  mono: "Mono",
+};
+const UI_FONT_FULL_NAMES: Record<UiFont, string> = {
+  grotesk: "Space Grotesk",
+  unbounded: "Unbounded",
+  mono: "JetBrains Mono",
+};
+/** Matches applyCssVars.ts's UI_FONT_STACKS — renders each pill in its own font as a live
+ * preview, not just a plain label. */
+const UI_FONT_PREVIEW_STACKS: Record<UiFont, string> = {
+  grotesk: `"Space Grotesk", sans-serif`,
+  unbounded: `"Unbounded", sans-serif`,
+  mono: `"JetBrains Mono", ui-monospace, monospace`,
+};
 
 /** Best-effort inverse of `hexToConfColor`/`resolveConfig`'s color pipeline — `misc.accent` on
  * the resolved config is always a CSS `rgba(...)` string (see color.ts), never the original hex,
@@ -322,6 +346,23 @@ export function AppearanceControls({
             }}
           >
             {v === "light" ? "Светлая" : "Тёмная"}
+          </button>
+        ))}
+      </div>
+
+      <div className="q-sec">Шрифт интерфейса</div>
+      <div className="q-pills">
+        {UI_FONTS.map((v) => (
+          <button
+            key={v}
+            className={"q-p" + (config.misc.uiFont === v ? " act" : "")}
+            style={{ fontFamily: UI_FONT_PREVIEW_STACKS[v] }}
+            onClick={() => {
+              patch("misc:ui_font", v);
+              notify("Шрифт интерфейса", UI_FONT_FULL_NAMES[v]);
+            }}
+          >
+            {UI_FONT_LABELS[v]}
           </button>
         ))}
       </div>

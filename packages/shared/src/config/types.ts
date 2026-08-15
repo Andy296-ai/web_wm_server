@@ -81,6 +81,16 @@ export type WallpaperFit = "cover" | "contain" | "tile" | "center";
 
 export const WALLPAPER_FITS: readonly WallpaperFit[] = ["cover", "contain", "tile", "center"];
 
+/** The interface's general-purpose typeface (CSS var `--body`, used for almost all UI text —
+ * bar, buttons, window chrome, settings). `--mono` (terminal/code) and `--disp` (boot-screen/
+ * brand headings) stay fixed to JetBrains Mono/Unbounded regardless of this choice — switching
+ * those away would break monospace alignment or brand identity, not something a "pick your UI
+ * font" control should touch. All three fonts are already loaded (see index.html), so switching
+ * is instant, no extra network fetch. See docs/decisions.md. */
+export type UiFont = "grotesk" | "unbounded" | "mono";
+
+export const UI_FONTS: readonly UiFont[] = ["grotesk", "unbounded", "mono"];
+
 export interface MiscConfig {
   /** Procedural pattern name — only rendered when `wallpaperImage` is empty. */
   wallpaper: Wallpaper;
@@ -102,6 +112,7 @@ export interface MiscConfig {
   /** [r,g,b] for canvas-based wallpaper rendering. */
   accentRgb: [number, number, number];
   hostname: string;
+  uiFont: UiFont;
 }
 
 /** Which file extension opens which of Files.tsx's fixed set of viewer/player apps — the "default

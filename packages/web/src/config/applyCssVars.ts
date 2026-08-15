@@ -1,8 +1,17 @@
-import type { WebosConfig } from "@webos-tide/shared";
+import type { UiFont, WebosConfig } from "@webos-tide/shared";
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
+
+/** `--mono`/`--disp` stay fixed (see UiFont in shared/config/types.ts) — only `--body`, the
+ * general-purpose interface font, is user-selectable. All three families are already loaded via
+ * index.html's Google Fonts link, so switching is instant. */
+const UI_FONT_STACKS: Record<UiFont, string> = {
+  grotesk: `"Space Grotesk", sans-serif`,
+  unbounded: `"Unbounded", sans-serif`,
+  mono: `"JetBrains Mono", ui-monospace, monospace`,
+};
 
 /** Maps a resolved WebosConfig onto the CSS custom properties the desktop's stylesheet reads
  * (see App.css) — geometry, colors, blur, opacity and animation duration, applied live. */
@@ -27,6 +36,7 @@ export function applyCssVars(
   style.setProperty("--grad", config.general.activeBorder);
   style.setProperty("--colin", config.general.inactiveBorder);
   style.setProperty("--winbg", config.decoration.windowBg);
+  style.setProperty("--body", UI_FONT_STACKS[config.misc.uiFont]);
 
   target.classList.toggle("noblur", !config.decoration.blurEnabled);
   target.setAttribute("data-theme", config.general.theme);

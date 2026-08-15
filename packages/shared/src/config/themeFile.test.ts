@@ -25,6 +25,11 @@ describe("exportThemeFile", () => {
     expect(theme.fields).toEqual({ "general:rounding": "4" });
   });
 
+  it("includes misc:ui_font — the UI font is part of the look, not layout/hostname", () => {
+    const theme = exportThemeFile(DEFAULT_CONF);
+    expect(theme.fields["misc:ui_font"]).toBe("grotesk");
+  });
+
   it("carries an optional name through when given", () => {
     const theme = exportThemeFile(DEFAULT_CONF, "Мой пресет");
     expect(theme.name).toBe("Мой пресет");
@@ -115,6 +120,16 @@ describe("applyThemeFile", () => {
     expect(config.general.theme).toBe("light");
     expect(config.general.rounding).toBe(2);
     expect(config.misc.accent).toBe("rgba(255, 107, 107, 1.000)");
+  });
+
+  it("applies a UI font choice that resolveConfig then picks up", () => {
+    const theme: ThemeFile = {
+      webosTheme: THEME_FILE_VERSION,
+      fields: { "misc:ui_font": "unbounded" },
+    };
+    const out = applyThemeFile(DEFAULT_CONF, theme);
+    const config = resolveConfig(parseConf(out));
+    expect(config.misc.uiFont).toBe("unbounded");
   });
 
   it("preserves fields/sections the theme file doesn't mention", () => {

@@ -41,4 +41,26 @@ describe("applyCssVars", () => {
     applyCssVars(config, el);
     expect(el.classList.contains("noblur")).toBe(true);
   });
+
+  it("defaults --body to Space Grotesk", () => {
+    const config = resolveConfig(parseConf(DEFAULT_CONF));
+    const el = document.createElement("div");
+    applyCssVars(config, el);
+    expect(el.style.getPropertyValue("--body")).toContain("Space Grotesk");
+  });
+
+  it("switches --body to the configured UI font", () => {
+    const config = resolveConfig(parseConf(`misc {\n    ui_font = unbounded\n}\n`));
+    const el = document.createElement("div");
+    applyCssVars(config, el);
+    expect(el.style.getPropertyValue("--body")).toContain("Unbounded");
+  });
+
+  it("switching to the mono UI font doesn't change --mono itself", () => {
+    const config = resolveConfig(parseConf(`misc {\n    ui_font = mono\n}\n`));
+    const el = document.createElement("div");
+    applyCssVars(config, el);
+    expect(el.style.getPropertyValue("--body")).toContain("JetBrains Mono");
+    expect(el.style.getPropertyValue("--mono")).toBe(""); // never set by applyCssVars — stays :root's fixed value
+  });
 });

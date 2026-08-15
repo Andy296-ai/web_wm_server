@@ -1,7 +1,7 @@
 /* ============ БАЗА / ТЕМА ============
    Config-driven vars (--acc, --accA, --r, --bs, --blurpx, --inop, --activeop, --anim, --grad,
-   --colin, --winbg) are set live by applyCssVars() from the resolved webos.conf. The values
-   below are just the pre-config-load fallback / everything else. */
+   --colin, --winbg, --body) are set live by applyCssVars() from the resolved webos.conf. The
+   values below are just the pre-config-load fallback / everything else. */
 :root {
   --bg: #0a1014;
   --panel: #0e171cee;

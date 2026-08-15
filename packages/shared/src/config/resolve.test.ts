@@ -197,4 +197,19 @@ describe("resolveConfig", () => {
     const config = resolveConfig(parseConf(`widgets {\n    enabled = false\n}\n`));
     expect(config.widgets.enabled).toBe(false);
   });
+
+  it("defaults the UI font to grotesk", () => {
+    const config = resolveConfig(parseConf(""));
+    expect(config.misc.uiFont).toBe("grotesk");
+  });
+
+  it("resolves a configured UI font, case-insensitively", () => {
+    const config = resolveConfig(parseConf(`misc {\n    ui_font = UNBOUNDED\n}\n`));
+    expect(config.misc.uiFont).toBe("unbounded");
+  });
+
+  it("falls back to grotesk for an unknown ui_font value instead of throwing", () => {
+    const config = resolveConfig(parseConf(`misc {\n    ui_font = comicsans\n}\n`));
+    expect(config.misc.uiFont).toBe("grotesk");
+  });
 });

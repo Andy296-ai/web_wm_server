@@ -2,10 +2,12 @@ import { colorToRgb, parseBorder, parseColor } from "./color.js";
 import { DEFAULT_WEBOS_CONFIG } from "./defaults.js";
 import {
   DEFAULT_WALLPAPERS,
+  UI_FONTS,
   WALLPAPER_FITS,
   type ModKey,
   type ParsedConf,
   type Theme,
+  type UiFont,
   type Wallpaper,
   type WallpaperFit,
   type WebosConfig,
@@ -28,6 +30,11 @@ function wallpaperFit(raw: string | undefined, fallback: WallpaperFit): Wallpape
   return (WALLPAPER_FITS as readonly string[]).includes(lower ?? "")
     ? (lower as WallpaperFit)
     : fallback;
+}
+
+function uiFont(raw: string | undefined, fallback: UiFont): UiFont {
+  const lower = raw?.trim().toLowerCase();
+  return (UI_FONTS as readonly string[]).includes(lower ?? "") ? (lower as UiFont) : fallback;
 }
 
 /** Comma-separated extension list, e.g. `mp3,flac, wav` -> ["mp3", "flac", "wav"] — trimmed,
@@ -134,6 +141,7 @@ export function resolveConfig(parsed: ParsedConf): WebosConfig {
       accent,
       accentRgb,
       hostname: get("misc:hostname") ?? d.misc.hostname,
+      uiFont: uiFont(get("misc:ui_font"), d.misc.uiFont),
     },
     apps: {
       pdfExt: extList(get("apps:pdf_ext"), d.apps.pdfExt),
