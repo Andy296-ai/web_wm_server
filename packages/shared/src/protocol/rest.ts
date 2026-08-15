@@ -60,6 +60,12 @@ export const FsUploadQuerySchema = z.object({
   path: RelPathSchema.min(1),
 });
 
+export const FsSearchQuerySchema = z.object({ q: z.string().min(1) });
+
+export interface FsSearchResponse {
+  entries: FsEntry[];
+}
+
 // ---- /api/docker (only if the Docker socket is actually reachable) ----
 
 export interface DockerStatusResponse {

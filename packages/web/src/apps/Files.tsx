@@ -14,40 +14,13 @@ import {
   uploadFile,
 } from "../lib/fsApi";
 import { wmStore } from "../wm/store";
-import type { AppId } from "../wm/types";
-import { editorStore } from "./editorStore";
-import { ConfIcon, FilesIcon, MediaIcon, PdfIcon, PhotoIcon } from "../components/icons";
+import { buildExtSets, extOf, iconForFile, openFsFile, type ExtSets } from "./fileAppResolver";
+import { FilesIcon } from "../components/icons";
 import { setWindowParams } from "./windowParams";
-
-/** `config.apps.*` (see AppsConfig), as Sets — built once per config change, not once per file
- * row, by the `useMemo` in `Files()`. */
-interface ExtSets {
-  pdf: Set<string>;
-  audio: Set<string>;
-  video: Set<string>;
-  image: Set<string>;
-}
-
-function extOf(name: string): string {
-  const i = name.lastIndexOf(".");
-  return i === -1 ? "" : name.slice(i + 1).toLowerCase();
-}
-
-function appForFile(name: string, ext: ExtSets): AppId {
-  const e = extOf(name);
-  if (ext.pdf.has(e)) return "pdf";
-  if (ext.audio.has(e) || ext.video.has(e)) return "media";
-  if (ext.image.has(e)) return "photo";
-  return "editor"; // best-effort: server rejects binary content with a clear per-tab error
-}
 
 function rowIcon(entry: FsEntry, ext: ExtSets) {
   if (entry.isDir) return <FilesIcon />;
-  const e = extOf(entry.name);
-  if (ext.pdf.has(e)) return <PdfIcon />;
-  if (ext.audio.has(e) || ext.video.has(e)) return <MediaIcon />;
-  if (ext.image.has(e)) return <PhotoIcon />;
-  return <ConfIcon />;
+  return iconForFile(entry.name, ext);
 }
 
 function formatSize(bytes: number, isDir: boolean): string {
@@ -67,15 +40,7 @@ function isArchiveName(name: string): boolean {
 
 export function Files() {
   const config = useConfig();
-  const extSets = useMemo<ExtSets>(
-    () => ({
-      pdf: new Set(config.apps.pdfExt),
-      audio: new Set(config.apps.audioExt),
-      video: new Set(config.apps.videoExt),
-      image: new Set(config.apps.imageExt),
-    }),
-    [config.apps],
-  );
+  const extSets = useMemo<ExtSets>(() => buildExtSets(config.apps), [config.apps]);
   const [currentPath, setCurrentPath] = useState("");
   const [entries, setEntries] = useState<FsEntry[]>([]);
   const [showHidden, setShowHidden] = useState(false);
@@ -119,14 +84,7 @@ export function Files() {
       navigate(entry.path);
       return;
     }
-    const appId = appForFile(entry.name, extSets);
-    if (appId === "editor") {
-      void editorStore.openFile(entry.path);
-      wmStore.openApp("editor");
-    } else {
-      const win = wmStore.spawn(appId);
-      setWindowParams(win.id, { filePath: entry.path });
-    }
+    openFsFile(entry, extSets);
   }
 
   function openTerminalHere(): void {

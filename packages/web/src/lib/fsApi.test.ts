@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FsApiError, deletePath, downloadUrl, listDir, mediaUrl, writeFileText } from "./fsApi";
+import {
+  FsApiError,
+  deletePath,
+  downloadUrl,
+  listDir,
+  mediaUrl,
+  searchFiles,
+  writeFileText,
+} from "./fsApi";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -63,5 +71,16 @@ describe("fetch-backed helpers", () => {
       method: "DELETE",
       credentials: "include",
     });
+  });
+
+  it("searchFiles GETs with the query percent-encoded", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ entries: [] }) });
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await searchFiles("read me");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/fs/search?q=read%20me",
+      expect.objectContaining({ credentials: "include" }),
+    );
+    expect(result).toEqual({ entries: [] });
   });
 });

@@ -7,6 +7,7 @@ import {
   FsMkdirRequestSchema,
   FsPathQuerySchema,
   FsRenameRequestSchema,
+  FsSearchQuerySchema,
   FsUploadQuerySchema,
   FsWriteRequestSchema,
 } from "@webos-tide/shared";
@@ -20,6 +21,7 @@ import {
   readText,
   renameEntry,
   resolveWritablePath,
+  search,
   statFile,
   writeText,
 } from "../services/fsService.js";
@@ -117,6 +119,13 @@ export function registerFsRoutes(app: FastifyInstance, root: string): void {
     }
     await pipeline(request.body as Readable, createWriteStream(target));
     return { ok: true };
+  });
+
+  app.get("/api/fs/search", async (request, reply) => {
+    const parsed = FsSearchQuerySchema.safeParse(request.query);
+    if (!parsed.success) return reply.code(400).send({ error: "invalid_request" });
+    const entries = await search(root, parsed.data.q);
+    return { entries };
   });
 
   app.get("/api/fs/download", async (request, reply) => {

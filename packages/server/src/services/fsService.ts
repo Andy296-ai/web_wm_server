@@ -146,3 +146,83 @@ export function openReadStream(absolutePath: string, start?: number, end?: numbe
 export async function resolveWritablePath(root: string, relPath: string): Promise<string> {
   return safe(root, relPath);
 }
+
+// ---- search ----
+
+/** `node_modules`/`.git` are never what a user is looking for in a launcher search, and on a real
+ * home directory they can dwarf everything else in file count — skipped outright (not entered,
+ * not matched) rather than relying on the scan cap alone to route around them. */
+const SEARCH_SKIP_DIRS = new Set(["node_modules", ".git"]);
+const SEARCH_MAX_RESULTS = 40;
+/** Hard ceiling on directory entries visited, independent of how many matched — bounds worst-case
+ * latency on a home directory with hundreds of thousands of files even before any match is found. */
+const SEARCH_MAX_SCANNED = 30000;
+
+/**
+ * Filename search from the jail root — files only (directories are traversed but never themselves
+ * returned as a match; a launcher search is "find me a file to open", not "browse to a folder",
+ * and Files.tsx has no way to open at an arbitrary starting path yet anyway). Directory entries
+ * are checked via `dirent.isDirectory()`, which does NOT follow symlinks — deliberate, so a
+ * symlink cycle can't turn this into an infinite walk.
+ *
+ * Walks breadth-first (level by level), NOT depth-first. On a real, large home directory a
+ * depth-first walk can sink its entire scan budget into one early, deeply-nested, irrelevant
+ * subtree (a big Composer `vendor/` or similar several levels down) before ever reaching a file
+ * that was sitting right there in `~/Documents` the whole time — verified on this machine's real
+ * `$HOME` (~800k files excluding node_modules/.git): a depth-first walk reached `~/Documents` only
+ * after ~690,000 scanned entries, far past any sane cap. Breadth-first guarantees every direct
+ * child of the root (typically a few dozen to a few hundred entries) is visited before descending
+ * into any of them, so shallow, everyday files are always found fast regardless of how deep or
+ * wide some unrelated subtree happens to be. See docs/decisions.md.
+ *
+ * `limits` defaults to the real production caps; tests override them with tiny values to prove
+ * the breadth-first ordering deterministically without needing tens of thousands of real files.
+ */
+export async function search(
+  root: string,
+  query: string,
+  limits: { maxResults?: number; maxScanned?: number } = {},
+): Promise<FsEntry[]> {
+  const maxResults = limits.maxResults ?? SEARCH_MAX_RESULTS;
+  const maxScanned = limits.maxScanned ?? SEARCH_MAX_SCANNED;
+  const q = query.toLowerCase();
+  const results: FsEntry[] = [];
+  let scanned = 0;
+  let level: string[] = [root];
+
+  while (level.length > 0 && results.length < maxResults && scanned < maxScanned) {
+    const nextLevel: string[] = [];
+    const listings = await Promise.all(
+      level.map((dir) => readdir(dir, { withFileTypes: true }).catch(() => [])),
+    );
+    for (let i = 0; i < listings.length; i++) {
+      const dir = level[i]!;
+      for (const dirent of listings[i]!) {
+        if (results.length >= maxResults || scanned >= maxScanned) break;
+        scanned++;
+        if (dirent.isDirectory()) {
+          if (!SEARCH_SKIP_DIRS.has(dirent.name)) nextLevel.push(path.join(dir, dirent.name));
+          continue;
+        }
+        if (!dirent.name.toLowerCase().includes(q)) continue;
+        const abs = path.join(dir, dirent.name);
+        let st;
+        try {
+          st = await stat(abs);
+        } catch {
+          continue; // broken symlink or a race with concurrent deletion
+        }
+        results.push({
+          name: dirent.name,
+          path: toRelPath(root, abs),
+          isDir: false,
+          size: st.size,
+          mtimeMs: st.mtimeMs,
+          hidden: dirent.name.startsWith("."),
+        });
+      }
+    }
+    level = nextLevel;
+  }
+  return results;
+}

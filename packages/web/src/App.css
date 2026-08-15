@@ -1508,6 +1508,14 @@ video.mediap-el {
   width: 14px;
   height: 14px;
 }
+.l-section {
+  padding: 10px 12px 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--faint);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 .l-foot {
   display: flex;
   justify-content: space-between;

@@ -1,4 +1,4 @@
-import type { FsListResponse } from "@webos-tide/shared";
+import type { FsListResponse, FsSearchResponse } from "@webos-tide/shared";
 
 export class FsApiError extends Error {
   status: number;
@@ -60,6 +60,10 @@ export async function uploadFile(relPath: string, file: File): Promise<void> {
     headers: { "Content-Type": "application/octet-stream" },
     body: file,
   });
+}
+
+export function searchFiles(query: string): Promise<FsSearchResponse> {
+  return jsonFetch(`/api/fs/search?q=${encodeURIComponent(query)}`);
 }
 
 export function downloadUrl(relPath: string): string {

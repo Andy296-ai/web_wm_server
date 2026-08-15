@@ -268,6 +268,79 @@ describe("POST /api/fs/upload", () => {
   });
 });
 
+describe("GET /api/fs/search", () => {
+  it("finds files by a case-insensitive substring match, recursing into subdirectories", async () => {
+    const { app, fsRoot } = await buildTestApp();
+    openApp = app;
+    const cookie = await loginCookie(app);
+    mkdirSync(path.join(fsRoot, "project", "src"), { recursive: true });
+    writeFileSync(path.join(fsRoot, "project", "src", "Readme.md"), "x");
+    writeFileSync(path.join(fsRoot, "top-level-readme.txt"), "x");
+    writeFileSync(path.join(fsRoot, "unrelated.txt"), "x");
+
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/fs/search?q=" + encodeURIComponent("README"),
+      headers: { cookie },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as { entries: Array<{ name: string; path: string; isDir: boolean }> };
+    const names = body.entries.map((e) => e.name).sort();
+    expect(names).toEqual(["Readme.md", "top-level-readme.txt"]);
+    expect(body.entries.every((e) => e.isDir === false)).toBe(true);
+  });
+
+  it("never returns matches from inside node_modules or .git", async () => {
+    const { app, fsRoot } = await buildTestApp();
+    openApp = app;
+    const cookie = await loginCookie(app);
+    mkdirSync(path.join(fsRoot, "node_modules", "some-pkg"), { recursive: true });
+    writeFileSync(path.join(fsRoot, "node_modules", "some-pkg", "target.js"), "x");
+    mkdirSync(path.join(fsRoot, ".git", "objects"), { recursive: true });
+    writeFileSync(path.join(fsRoot, ".git", "objects", "target.pack"), "x");
+    writeFileSync(path.join(fsRoot, "target.txt"), "x");
+
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/fs/search?q=target",
+      headers: { cookie },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as { entries: Array<{ path: string }> };
+    expect(body.entries.map((e) => e.path)).toEqual(["target.txt"]);
+  });
+
+  it("requires a session", async () => {
+    const { app } = await buildTestApp();
+    openApp = app;
+    const res = await app.inject({ method: "GET", url: "/api/fs/search?q=x" });
+    expect(res.statusCode).toBe(401);
+  });
+
+  it("400s on an empty query", async () => {
+    const { app } = await buildTestApp();
+    openApp = app;
+    const cookie = await loginCookie(app);
+    const res = await app.inject({ method: "GET", url: "/api/fs/search?q=", headers: { cookie } });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it("returns no matches when nothing in the tree matches", async () => {
+    const { app, fsRoot } = await buildTestApp();
+    openApp = app;
+    const cookie = await loginCookie(app);
+    writeFileSync(path.join(fsRoot, "something.txt"), "x");
+
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/fs/search?q=doesnotexist",
+      headers: { cookie },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ entries: [] });
+  });
+});
+
 describe("GET /api/fs/download", () => {
   it("serves the whole file with the right headers", async () => {
     const { app, fsRoot } = await buildTestApp();
